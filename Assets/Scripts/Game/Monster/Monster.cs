@@ -69,13 +69,18 @@ public abstract class Monster : MonoBehaviour
         if(skill_1_cooldown > 0) skill_1_cooldown--;
         if(skill_2_cooldown > 0) skill_2_cooldown--;
         if(ultimate_skill_cooldown > 0) ultimate_skill_cooldown--;
-        infoPanel?.UpdateHealthBar();
-        infoPanel?.UpdateEnergyBar();
     }
-    public void EndActionTurn()
+    public void UpdateHealthBar()
     {
         infoPanel?.UpdateHealthBar();
+    }
+    public void UpdateEnergyBar()
+    {
         infoPanel?.UpdateEnergyBar();
+    }
+    public void UpdateBuffs()
+    {
+        infoPanel?.UpdateBuffs();
     }
     public virtual bool CanUseSkill_1()
     {

@@ -29,6 +29,7 @@ public class BuffHandler : MonoBehaviour
             activeBuffs.Add(buff.buffName, buff);
             buff.OnBuffAttached();
         }
+        buff.Target.UpdateBuffs();
     }
     public void ModifyBuffLayer(string buffName, int change)
     {
@@ -36,6 +37,7 @@ public class BuffHandler : MonoBehaviour
         {
             buff.ModifyLayer(change);
         }
+        buff.Target.UpdateBuffs();
     }
     public void RemoveBuff(string buffName)
     {
@@ -44,6 +46,7 @@ public class BuffHandler : MonoBehaviour
             buff.OnBuffRemove();
             activeBuffs.Remove(buffName);
         }
+        buff.Target.UpdateBuffs();
     }
     public void ClearBuffs()
     {
@@ -52,5 +55,6 @@ public class BuffHandler : MonoBehaviour
             buff.OnBuffRemove();
         }
         activeBuffs.Clear();
+        gameObject.GetComponent<Monster>().UpdateBuffs();
     }
 }

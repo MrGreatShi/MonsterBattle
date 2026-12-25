@@ -182,11 +182,8 @@ public class BattleSession : MonoBehaviour
             case BattleState.ActionTurnStart:
                 monsterInAction = monstersWaitingInRound[0];
                 monstersWaitingInRound.RemoveAt(0);
-                if(actSign != null)
-                {
-                    actSign.SetActive(true);
-                }
-                actSign.transform.position = monsterInAction.transform.position;
+                actSign.SetActive(true);
+                actSign.transform.position = monsterInAction.transform.position + new Vector3(0, 0.01f, 0); // Position the sign above the monster
                 Debug.Log($"<color=green>[BattleSession] --{monsterInAction.Name}-- 行动回合开始.</color>");
                 monsterInAction.StartActionTurn();
                 EventBus.Instance.Publish<ActionTurnStartEvent>(new ActionTurnStartEvent { roundNum = roundsNum, monster = monsterInAction });
@@ -206,8 +203,6 @@ public class BattleSession : MonoBehaviour
                 await ContinueBattle();
                 break;
             case BattleState.ActionTurnEnd:
-                
-                monsterInAction.EndActionTurn();
                 Debug.Log($"<color=green>[BattleSession] --{monsterInAction.Name}-- 行动回合结束.</color>");
                 EventBus.Instance.Publish<ActionTurnEndEvent>(new ActionTurnEndEvent { roundNum = roundsNum, monster = monsterInAction });
                 await ContinueBattle();

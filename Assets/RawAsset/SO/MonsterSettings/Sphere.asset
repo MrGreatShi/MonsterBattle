@@ -36,7 +36,7 @@ MonoBehaviour:
   - health: 960
     attack: 54
     defense: 33
-  speed: 90
+  speed: 101
   maxEnergy: 2
   assetPath: []
   description: Sphere
