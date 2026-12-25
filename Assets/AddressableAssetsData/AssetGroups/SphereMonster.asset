@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: SphereMonster
+  m_EditorClassIdentifier: 
+  m_GroupName: SphereMonster
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 607d13b10054b6a4187e83ec96142479
+  m_SerializeEntries:
+  - m_GUID: cec0d77397143464f8603908d3c8dfb0
+    m_Address: SphereMonster
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: fcdc4ee99dc993341a5a5596f52961e1, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: fdc7deddab2bfa04a8aea703069848e7, type: 2}
+    - {fileID: 11400000, guid: 6e213c2ebc323214d8a01c457a5a2d9f, type: 2}

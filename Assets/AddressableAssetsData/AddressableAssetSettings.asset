@@ -1,0 +1,112 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 468a46d0ae32c3544b7d98094e6448a9, type: 3}
+  m_Name: AddressableAssetSettings
+  m_EditorClassIdentifier: 
+  m_DefaultGroup: 6b505a291bba591419a3a6e59e9c1130
+  m_currentHash:
+    serializedVersion: 2
+    Hash: b0656fc41e550509101f9a59ca2c88f0
+  m_OptimizeCatalogSize: 0
+  m_BuildRemoteCatalog: 0
+  m_BundleLocalCatalog: 0
+  m_CatalogRequestsTimeout: 0
+  m_DisableCatalogUpdateOnStart: 0
+  m_IgnoreUnsupportedFilesInBuild: 0
+  m_UniqueBundleIds: 0
+  m_NonRecursiveBuilding: 1
+  m_CCDEnabled: 0
+  m_maxConcurrentWebRequests: 3
+  m_ContiguousBundles: 1
+  m_StripUnityVersionFromBundleBuild: 0
+  m_DisableVisibleSubAssetRepresentations: 0
+  m_ShaderBundleNaming: 0
+  m_ShaderBundleCustomNaming: 
+  m_MonoScriptBundleNaming: 0
+  m_CheckForContentUpdateRestrictionsOption: 0
+  m_MonoScriptBundleCustomNaming: 
+  m_RemoteCatalogBuildPath:
+    m_Id: 
+  m_RemoteCatalogLoadPath:
+    m_Id: 
+  m_ContentStateBuildPathProfileVariableName: 
+  m_CustomContentStateBuildPath: 
+  m_ContentStateBuildPath: 
+  m_BuildAddressablesWithPlayerBuild: 0
+  m_overridePlayerVersion: '[UnityEditor.PlayerSettings.bundleVersion]'
+  m_GroupAssets:
+  - {fileID: 11400000, guid: 5a270eef644a1a34f9ae86dabfb8bc55, type: 2}
+  - {fileID: 11400000, guid: ed15e227aa1767c4ba6f55d38992c71c, type: 2}
+  - {fileID: 11400000, guid: 5d81598f40bce034ab6594027941eb67, type: 2}
+  - {fileID: 11400000, guid: e94199a094b74614994f310f243dcb85, type: 2}
+  - {fileID: 11400000, guid: 5a2350d8e48915c4da3106440db685ac, type: 2}
+  m_BuildSettings:
+    m_CompileScriptsInVirtualMode: 0
+    m_CleanupStreamingAssetsAfterBuilds: 1
+    m_LogResourceManagerExceptions: 1
+    m_BundleBuildPath: Temp/com.unity.addressables/AssetBundles
+  m_ProfileSettings:
+    m_Profiles:
+    - m_InheritedParent: 
+      m_Id: 016f4028ba4f6644cb0aa5439f6f3eeb
+      m_ProfileName: Default
+      m_Values:
+      - m_Id: 178d7a01976b01c4b8c9c6adeb29995f
+        m_Value: '[UnityEditor.EditorUserBuildSettings.activeBuildTarget]'
+      - m_Id: 3f77a1a77de69424d85504ab40dba13a
+        m_Value: '[UnityEngine.AddressableAssets.Addressables.BuildPath]/[BuildTarget]'
+      - m_Id: 9b3a7560ea5bda64caaddb7ed6506cd9
+        m_Value: '{UnityEngine.AddressableAssets.Addressables.RuntimePath}/[BuildTarget]'
+      - m_Id: 9de964e3f6e5e394da9e2fccdd64fda6
+        m_Value: ServerData/[BuildTarget]
+      - m_Id: e988a46c263dee340a5a8843c71006e0
+        m_Value: http://[PrivateIpAddress]:[HostingServicePort]
+    m_ProfileEntryNames:
+    - m_Id: 178d7a01976b01c4b8c9c6adeb29995f
+      m_Name: BuildTarget
+      m_InlineUsage: 0
+    - m_Id: 3f77a1a77de69424d85504ab40dba13a
+      m_Name: Local.BuildPath
+      m_InlineUsage: 0
+    - m_Id: 9b3a7560ea5bda64caaddb7ed6506cd9
+      m_Name: Local.LoadPath
+      m_InlineUsage: 0
+    - m_Id: 9de964e3f6e5e394da9e2fccdd64fda6
+      m_Name: Remote.BuildPath
+      m_InlineUsage: 0
+    - m_Id: e988a46c263dee340a5a8843c71006e0
+      m_Name: Remote.LoadPath
+      m_InlineUsage: 0
+    m_ProfileVersion: 1
+  m_LabelTable:
+    m_LabelNames:
+    - default
+  m_SchemaTemplates: []
+  m_GroupTemplateObjects:
+  - {fileID: 11400000, guid: c1679ea497a7a404482ae19eedc92fe6, type: 2}
+  m_InitializationObjects: []
+  m_CertificateHandlerType:
+    m_AssemblyName: 
+    m_ClassName: 
+  m_ActivePlayerDataBuilderIndex: 3
+  m_DataBuilders:
+  - {fileID: 11400000, guid: 23154fd8633150643b571dba781b71a6, type: 2}
+  - {fileID: 11400000, guid: 444f03e4f9e0fa04a885f101ecd0cb07, type: 2}
+  - {fileID: 11400000, guid: e0358f64c1e2ec44f8bab9a61f73c286, type: 2}
+  - {fileID: 11400000, guid: a07c4af42668f5247b1a54b2d0c91743, type: 2}
+  m_ActiveProfileId: 016f4028ba4f6644cb0aa5439f6f3eeb
+  m_HostingServicesManager:
+    m_HostingServiceInfos: []
+    m_Settings: {fileID: 11400000}
+    m_NextInstanceId: 0
+    m_RegisteredServiceTypeRefs: []
+    m_PingTimeoutInMilliseconds: 5000

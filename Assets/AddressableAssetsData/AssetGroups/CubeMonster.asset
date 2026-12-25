@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: CubeMonster
+  m_EditorClassIdentifier: 
+  m_GroupName: CubeMonster
+  m_Data:
+    m_SerializedData: []
+  m_GUID: dfcb63915beea42428fe931aa5e12317
+  m_SerializeEntries:
+  - m_GUID: 19bc3438be4162b4499fb1b58373b173
+    m_Address: CubeMonster
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: fcdc4ee99dc993341a5a5596f52961e1, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: cc25aed0490f1de43a0191c2b2289c69, type: 2}
+    - {fileID: 11400000, guid: 401d1a53e9e0a274684f61333ffacd89, type: 2}
