@@ -1,20 +1,22 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Cysharp.Threading.Tasks;
 
 public class SphereMonster : Monster
 {
     [SerializeField] private Buff_Heal buff_heal_asset;
-    public override void ApplySkill_1(Monster target)
+
+    public async override UniTask ApplySkill_1(Monster target)
     {
-        base.ApplySkill_1(target);
-        target.Heal(attack);
+        await base.ApplySkill_1(target);
+        target.TakeDamege(Attack);
     }
-    public override void ApplySkill_2(Monster target)
+    public async override UniTask ApplySkill_2(Monster target)
     {
-        base.ApplySkill_2(target);
-        target.TakeDamege(attack);
-        Monster leastHealthMonster = BattleSession.Instance.GetAllMonsterAllies(isAlly).MonsterWithLeatHealth();
+        await base.ApplySkill_2(target);
+        target.TakeDamege(Attack);
+        Monster leastHealthMonster = BattleSession.Instance.GetAllMonsterAllies(IsAlly).MonsterWithLeatHealth();
         if (leastHealthMonster != null)
         {
             Buff_Heal healBuff = Instantiate(buff_heal_asset);
@@ -22,14 +24,13 @@ public class SphereMonster : Monster
             BuffManager.Instance.AttachBuff(healBuff, 1);
         }  
     }
-    public override void ApplyUltimateSkill(Monster target)
+    public async override UniTask ApplyUltimateSkill(Monster target)
     {
-        base.ApplyUltimateSkill(target);
-        energy -= 2; // Consume 2 energy for ultimate skill
-        List<Monster> allMonsters = BattleSession.Instance.GetAllMonsterAllies(isAlly);
+        await base.ApplyUltimateSkill(target);
+        List<Monster> allMonsters = BattleSession.Instance.GetAllMonsterAllies(IsAlly);
         foreach (var monster in allMonsters)
         {
-            monster.Heal(attack * 2);
+            monster.Heal(Attack * 2);
         }       
     }
 }

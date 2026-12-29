@@ -558,7 +558,7 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_Position:
     m_Target: {x: 0, y: 0, z: 0}
-    speed: 2
+    Speed: 2
     m_Value: {x: 0, y: 0, z: 0}
   m_RenderMode: 0
   m_ValidateTrueMetals: 0
@@ -571,27 +571,27 @@ MonoBehaviour:
   grid:
     xGrid:
       m_Target: 0
-      speed: 2
+      Speed: 2
       m_Value: 0
     yGrid:
       m_Target: 1
-      speed: 2
+      Speed: 2
       m_Value: 1
     zGrid:
       m_Target: 0
-      speed: 2
+      Speed: 2
       m_Value: 0
   m_Rotation:
     m_Target: {x: -0.08717229, y: 0.89959055, z: -0.21045254, w: -0.3726226}
-    speed: 2
+    Speed: 2
     m_Value: {x: -0.08717229, y: 0.89959055, z: -0.21045254, w: -0.3726226}
   m_Size:
     m_Target: 10
-    speed: 2
+    Speed: 2
     m_Value: 10
   m_Ortho:
     m_Target: 0
-    speed: 2
+    Speed: 2
     m_Value: 0
   m_LastSceneViewRotation: {x: 0, y: 0, z: 0, w: 0}
   m_LastSceneViewOrtho: 0

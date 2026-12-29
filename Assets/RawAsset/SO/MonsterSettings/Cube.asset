@@ -15,43 +15,55 @@ MonoBehaviour:
   monsterName: 'Cube '
   monsterType: 0
   attributes:
-  - health: 500
-    attack: 50
-    defense: 10
-  - health: 550
-    attack: 55
-    defense: 12
-  - health: 600
-    attack: 60
-    defense: 14
-  - health: 650
-    attack: 65
-    defense: 16
-  - health: 700
-    attack: 70
-    defense: 18
-  - health: 750
-    attack: 75
-    defense: 20
-  - health: 800
-    attack: 80
-    defense: 22
-  speed: 100
-  maxEnergy: 3
+  - Health: 500
+    Attack: 50
+    Defense: 10
+  - Health: 550
+    Attack: 55
+    Defense: 12
+  - Health: 600
+    Attack: 60
+    Defense: 14
+  - Health: 650
+    Attack: 65
+    Defense: 16
+  - Health: 700
+    Attack: 70
+    Defense: 18
+  - Health: 750
+    Attack: 75
+    Defense: 20
+  - Health: 800
+    Attack: 80
+    Defense: 22
+  Speed: 100
+  MaxEnergy: 3
   assetPath: []
   description: CubeMonster
   skill_1:
     Name: cube_skill_1
+    Icon: {fileID: 0}
     Description: cube_skill_1
-    targetType: 2
+    energyCost: 0
     cooldown: 0
+    targetType: 3
+    IsUseTimeLimited: 0
+    useTimeLimit: 0
   skill_2:
     Name: cube_skill_2
+    Icon: {fileID: 0}
     Description: cube_skill_2
-    targetType: 2
+    energyCost: 0
     cooldown: 1
-  ultimate_skill:
+    targetType: 3
+    IsUseTimeLimited: 0
+    useTimeLimit: 0
+  skill_Ultimate:
     Name: cube_ultimate
-    Description: cube_ultimate
-    targetType: 2
-    cooldown: 0
+    Icon: {fileID: 0}
+    Description: 
+    energyCost: 2
+    cooldown: 2
+    targetType: 3
+    IsUseTimeLimited: 0
+    useTimeLimit: 0

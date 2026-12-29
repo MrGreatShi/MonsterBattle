@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Cysharp.Threading.Tasks;
 
 public abstract class Monster : MonoBehaviour
 {
@@ -9,10 +10,13 @@ public abstract class Monster : MonoBehaviour
     public string Name => setting.monsterName;
     protected int starLevel;
     public int StarLevel => starLevel;
-    public int DefaultHealth => setting.attributes[starLevel].health;
-    public int DefaultAttack => setting.attributes[starLevel].attack;
-    public int DefaultDefense => setting.attributes[starLevel].defense;
-    public int DefaultSpeed => setting.speed;
+    public int DefaultHealth => setting.attributes[starLevel].Health;
+    public int DefaultAttack => setting.attributes[starLevel].Attack;
+    public int DefaultDefense => setting.attributes[starLevel].Defense;
+    public int DefaultSpeed => setting.Speed;
+    public Skill Skill_1 => setting.skill_1;
+    public Skill Skill_2 => setting.skill_2;
+    public Skill Skill_Ultimate => setting.skill_Ultimate;
     public void Init(int starLevel)
     {
         if(starLevel < 0 || starLevel >= MonsterSetting.MaxStarLevel)
@@ -28,15 +32,27 @@ public abstract class Monster : MonoBehaviour
     [Header("战斗信息")]
     protected MonsterInfoPanel infoPanel;
     protected bool isInited = false;
-    public int health { get; protected set; }
-    public int attack { get; protected set; }
-    public int defense { get; protected set; }
-    public int speed { get; protected set; }
-    public int energy { get; protected set; }
-    public int maxEnergy { get; protected set; }
-    protected int skill_1_cooldown;
-    protected int skill_2_cooldown;
-    protected int ultimate_skill_cooldown;
+    private int health;
+    public int Health {
+         get => health;
+         protected set
+        {
+            health = Mathf.Clamp(value, 0, DefaultHealth);
+            infoPanel?.UpdateHealthBar();
+        }       
+    }
+    public int Attack { get; protected set; }
+    public int Defense { get; protected set; }
+    public int Speed { get; protected set; }
+    private int energy;
+    public int Energy {
+        get => energy;
+        set{
+            energy = Mathf.Clamp(value, 0, MaxEnergy);
+            infoPanel?.UpdateEnergyBar();
+        }
+    }
+    public int MaxEnergy { get; protected set; }
     protected bool isAlive = true;
     protected bool isAlly;
     public bool IsAlive => isAlive;
@@ -51,100 +67,94 @@ public abstract class Monster : MonoBehaviour
         }
         this.starLevel = starLevel;
         this.isAlly = isAlly;
-        health = DefaultHealth;
-        attack = DefaultAttack;
-        defense = DefaultDefense;
-        speed = DefaultSpeed;
-        energy = 0;
-        maxEnergy = setting.maxEnergy;
-        skill_1_cooldown = 0;
-        skill_2_cooldown = 0;
-        ultimate_skill_cooldown = 0;
+        Health = DefaultHealth;
+        Attack = DefaultAttack;
+        Defense = DefaultDefense;
+        Speed = DefaultSpeed;
+        Energy = 0;
+        MaxEnergy = setting.MaxEnergy;
+        Skill_1.Reset();
+        Skill_2.Reset();
+        Skill_Ultimate.Reset();
         isAlive = true;
         isInited = true;
     }
+    public void RegisterInfoPanel(MonsterInfoPanel panel)
+    {
+        infoPanel = panel;
+    }
     public void StartActionTurn()
     {
-        energy = Mathf.Min(energy + 1, maxEnergy);
-        if(skill_1_cooldown > 0) skill_1_cooldown--;
-        if(skill_2_cooldown > 0) skill_2_cooldown--;
-        if(ultimate_skill_cooldown > 0) ultimate_skill_cooldown--;
-    }
-    public void UpdateHealthBar()
-    {
-        infoPanel?.UpdateHealthBar();
-    }
-    public void UpdateEnergyBar()
-    {
-        infoPanel?.UpdateEnergyBar();
+        Energy = Mathf.Min(Energy + 1, MaxEnergy);
+        Skill_1.UpdateCooldown();
+        Skill_2.UpdateCooldown();
+        Skill_Ultimate.UpdateCooldown();
     }
     public void UpdateBuffs()
     {
         infoPanel?.UpdateBuffs();
     }
-    public virtual bool CanUseSkill_1()
-    {
-        return skill_1_cooldown == 0 ;
-    }
-    public virtual bool CanUseSkill_2()
-    {
-        return skill_2_cooldown == 0 ;
-    }
-    public virtual bool CanUseUltimateSkill()
-    {
-        return ultimate_skill_cooldown == 0;
-    }
-    public virtual void ApplySkill_1(Monster target)
-    {
-        Debug.Log($"<color=red>--{Name}-- 对 --{target.Name}-- 使用了 --{setting.skill_1.Name}--!</color>");
-        skill_1_cooldown = setting.skill_1.cooldown;
-    }
-    public virtual void ApplySkill_2(Monster target)
-    {
-        Debug.Log($"<color=red>--{Name}-- 对 --{target.Name}-- 使用了 --{setting.skill_2.Name}--!</color>");
-        skill_2_cooldown = setting.skill_2.cooldown;
-    }
-    public virtual void ApplyUltimateSkill(Monster target)
-    {
-        Debug.Log($"<color=red>--{Name}-- 对 --{target.Name}-- 使用了 --{setting.ultimate_skill.Name}--!</color>");
-        ultimate_skill_cooldown = setting.ultimate_skill.cooldown;
-    }
     public SkillTargetType GetSkillTargetType(int skillIndex)
     {
         switch(skillIndex)
         {
+            case 0:
+                return SkillTargetType.None; // Default fallback
             case 1:
                 return setting.skill_1.targetType;
             case 2:
                 return setting.skill_2.targetType;
             case 3:
-                return setting.ultimate_skill.targetType;
+                return setting.skill_Ultimate.targetType;
             default:
                 Debug.LogError($"Invalid skill index {skillIndex} for monster {Name}");
                 return SkillTargetType.Self; // Default fallback
         }
     }
-    public void ApplySkill(int skillId, Monster target)
+    public virtual async UniTask Apply(int skillId, Monster target)
     {
-        switch(skillId)
+        if(skillId == 1)
         {
-            case 1:
-                ApplySkill_1(target);
-                break;
-            case 2:
-                ApplySkill_2(target);
-                break;
-            case 3:
-                ApplyUltimateSkill(target);
-                break;
-            default:
-                Debug.LogError($"Invalid skill index {skillId} for monster {Name}");
-                break;
+            await ApplySkill_1(target);
+            return ;
         }
+        if(skillId == 2)
+        {
+            await ApplySkill_2(target);
+            return;
+        }
+        if(skillId == 3)
+        {
+            await ApplyUltimateSkill(target);
+            return;
+        }     
     }
-    public void RegisterInfoPanel(MonsterInfoPanel panel)
+    public virtual bool CanApplySkill_1()
     {
-        infoPanel = panel;
+        return Skill_1.IsAvailable && Energy >= Skill_1.energyCost;
+    }
+    public virtual bool CanApplySkill_2()
+    {
+        return Skill_2.IsAvailable && Energy >= Skill_2.energyCost;
+    }
+    public virtual bool CanApplyUltimateSkill()
+    {
+        return Skill_Ultimate.IsAvailable && Energy >= Skill_Ultimate   .energyCost;
+    }
+    public async virtual UniTask ApplySkill_1(Monster target)
+    {
+        Skill_1.Claim();
+        energy -= Skill_1.energyCost;
+    }
+    public async virtual UniTask ApplySkill_2(Monster target)
+    {
+        Skill_2.Claim();
+        energy -= Skill_2.energyCost;
+    }
+    public async virtual UniTask ApplyUltimateSkill(Monster target)
+    {
+        Skill_Ultimate.Claim();
+        energy -= Skill_Ultimate.energyCost;
     }
     public void TakeDamege(int damage)
     {
@@ -153,14 +163,14 @@ public abstract class Monster : MonoBehaviour
             Debug.LogWarning($"Monster {Name} is already dead. Cannot take more damage.");
             return;
         }
-        health -= damage;
-        if(health <= 0)
+        Health -= damage;
+        DetailWindow.Instance.ShowText(transform.position, damage, 1);
+        if(Health <= 0)
         {
-            health = 0;
+            Health = 0;
             isAlive = false;
             Debug.Log($"<color=red>Monster {Name} has died.</color>");
         }
-        infoPanel?.UpdateHealthBar();
     }
     public void Heal(int amount)
     {
@@ -169,12 +179,8 @@ public abstract class Monster : MonoBehaviour
             Debug.LogWarning($"Monster {Name} is dead. Cannot heal.");
             return;
         }
-        health += amount;
-        if(health > DefaultHealth)
-        {
-            health = DefaultHealth;
-        }
-        infoPanel?.UpdateHealthBar();
+        Health += amount;
+        DetailWindow.Instance.ShowText(transform.position, amount, 3);
     }
     #endregion
 }

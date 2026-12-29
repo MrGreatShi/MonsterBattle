@@ -15,43 +15,55 @@ MonoBehaviour:
   monsterName: Sphere
   monsterType: 1
   attributes:
-  - health: 700
-    attack: 30
-    defense: 15
-  - health: 760
-    attack: 34
-    defense: 18
-  - health: 820
-    attack: 38
-    defense: 21
-  - health: 880
-    attack: 42
-    defense: 24
-  - health: 940
-    attack: 46
-    defense: 27
-  - health: 900
-    attack: 50
-    defense: 30
-  - health: 960
-    attack: 54
-    defense: 33
-  speed: 101
-  maxEnergy: 2
+  - Health: 800
+    Attack: 40
+    Defense: 15
+  - Health: 880
+    Attack: 44
+    Defense: 18
+  - Health: 960
+    Attack: 48
+    Defense: 21
+  - Health: 1040
+    Attack: 52
+    Defense: 24
+  - Health: 1120
+    Attack: 56
+    Defense: 27
+  - Health: 1200
+    Attack: 60
+    Defense: 30
+  - Health: 1260
+    Attack: 63
+    Defense: 33
+  Speed: 95
+  MaxEnergy: 2
   assetPath: []
   description: Sphere
   skill_1:
     Name: sphere_skill_1
+    Icon: {fileID: 0}
     Description: sphere_skill_1
-    targetType: 1
+    energyCost: 0
     cooldown: 0
+    targetType: 3
+    IsUseTimeLimited: 0
+    useTimeLimit: 0
   skill_2:
     Name: sphere_skill_2
+    Icon: {fileID: 0}
     Description: sphere_skill_2
+    energyCost: 0
+    cooldown: 1
     targetType: 2
-    cooldown: 1
-  ultimate_skill:
-    Name: sphere_skill_2
-    Description: sphere_skill_2
+    IsUseTimeLimited: 0
+    useTimeLimit: 0
+  skill_Ultimate:
+    Name: sphere_ultimate
+    Icon: {fileID: 0}
+    Description: 
+    energyCost: 2
+    cooldown: 2
     targetType: 1
-    cooldown: 1
+    IsUseTimeLimited: 0
+    useTimeLimit: 0

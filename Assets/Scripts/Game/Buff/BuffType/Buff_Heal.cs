@@ -10,7 +10,7 @@ public class Buff_Heal : BuffBase
         {
             return;
         }
-        Target.Heal(Caster.attack * Layer * 2);
+        Target.Heal(Caster.Attack * Layer * 2);
     }
     public override void OnBuffRemoveOnTargetActEnd(ActionTurnEndEvent e)
     {

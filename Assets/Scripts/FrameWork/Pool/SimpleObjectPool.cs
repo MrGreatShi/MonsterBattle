@@ -26,18 +26,14 @@ public class SimpleObjectPool : MonoBehaviour
     }
     public GameObject GetObject()
     {
-        if (pool.Count > 0)
-        {
-            GameObject obj = pool.Dequeue();
-            obj.SetActive(true);
-            return obj;
-        }
-        else
+        if (pool.Count == 0)
         {
             CreateOne();
-            GameObject obj = pool.Dequeue();
-            return obj;
         }
+
+        GameObject obj = pool.Dequeue();
+        obj.SetActive(true);
+        return obj;
     }
     public void ReturnObject(GameObject obj)
     {

@@ -9,7 +9,7 @@ public static class Select
         Monster leastHealthMonster = null;
         foreach (var monster in monsters)
         {
-            if (leastHealthMonster == null || monster.health < leastHealthMonster.health)
+            if (leastHealthMonster == null || monster.Health < leastHealthMonster.Health)
             {
                 leastHealthMonster = monster;
             }
@@ -21,7 +21,7 @@ public static class Select
         Monster mostHealthMonster = null;
         foreach (var monster in monsters)
         {
-            if (mostHealthMonster == null || monster.attack > mostHealthMonster.attack)
+            if (mostHealthMonster == null || monster.Attack > mostHealthMonster.Attack)
             {
                 mostHealthMonster = monster;
             }

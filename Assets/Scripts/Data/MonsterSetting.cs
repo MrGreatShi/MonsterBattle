@@ -6,9 +6,9 @@ using UnityEngine;
 [Serializable]
 public struct MonsterAttributes
 {
-    public int health;
-    public int attack;
-    public int defense;
+    public int Health;
+    public int Attack;
+    public int Defense;
 }
 public enum MonsterType
 {
@@ -18,32 +18,63 @@ public enum MonsterType
     Control,
     Treatment,
 }
-[Serializable]
-public struct SkillAttributes
-{
-    public string Name;
-    public string Description;
-    public SkillTargetType targetType;
-    public int cooldown;
-}
-public enum SkillTargetType
-{
-    Self,
-    Ally,
-    Enemy
-}
+
 [CreateAssetMenu(fileName = "MonsterSetting", menuName = "ScriptableObjects/MonsterSetting", order = 1)]
 public class MonsterSetting : ScriptableObject
 {
     public const int MaxStarLevel = 6;
     public string monsterName;
     public MonsterType monsterType;
-    public MonsterAttributes[] attributes = new MonsterAttributes[MaxStarLevel + 1];
-    public int speed;
-    public int maxEnergy;
-    public List<string> assetPath;
     public string description;
-    public SkillAttributes skill_1;
-    public SkillAttributes skill_2;
-    public SkillAttributes ultimate_skill;
+    public MonsterAttributes[] attributes = new MonsterAttributes[MaxStarLevel + 1];
+    public int Speed;
+    public int MaxEnergy;
+    public List<string> assetPath;
+    public Skill skill_1;
+    public Skill skill_2;
+    public Skill skill_Ultimate;
+}
+public enum SkillTargetType
+{
+    None,
+    Self,
+    Ally,
+    Enemy
+}
+[Serializable]
+public class Skill
+{
+    public string Name;
+    public Sprite Icon;
+    public string Description;
+    public int energyCost;
+    public int cooldown;
+    public SkillTargetType targetType;
+    public bool IsUseTimeLimited;
+    public int useTimeLimit;
+    private int currentCooldown = 0;
+    private int useTime = 0;
+    public bool IsCdReady => currentCooldown <= 0;
+    public bool HasUseTime => !IsUseTimeLimited || useTime < useTimeLimit;
+    public bool IsAvailable => IsCdReady && HasUseTime;
+    public void Reset()
+    {
+        currentCooldown = 0;
+        useTime = 0;
+    }
+    public void UpdateCooldown()
+    {
+        if(currentCooldown > 0)
+        {
+            currentCooldown--;
+        }
+    }
+    public void Claim()
+    {
+        currentCooldown = cooldown;
+        if(IsUseTimeLimited)
+        {
+            useTime++;
+        }
+    }
 }

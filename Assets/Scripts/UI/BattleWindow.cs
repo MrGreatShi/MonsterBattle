@@ -21,23 +21,22 @@ public class BattleWindow : WindowBase
     }
     protected override void OnShow(object args)
     {
-        if(args is string monsterName)
-        {
-            Debug.Log($"[BattleWindow] Showing BattleWindow for monster: {monsterName}");
-        }
-        else
-        {
-            Debug.LogWarning("[BattleWindow] Show called without a valid monster name.");
-        }
         Btn_Skill_1.onClick.AddListener(OnSkill_1ButtonClicked);
         Btn_Skill_2.onClick.AddListener(OnSkill_2ButtonClicked);
         Btn_Ultimate_Skill.onClick.AddListener(OnUltimateSkillButtonClicked);
-        currentSkillIndex = 1; // Default to Skill 1
+
+        // 获取当前行动的怪物，更新技能按钮的图标和可用性        
         Monster monsterInAction = battleSession.MonsterInAction;
-        Btn_Skill_1.interactable = false;
-        Btn_Skill_2.interactable = monsterInAction.CanUseSkill_2();
-        Btn_Ultimate_Skill.interactable = monsterInAction.CanUseUltimateSkill();
-        battleSession.UpdateMonsterTarget(1);
+        Btn_Skill_1.GetComponent<Image>().sprite = monsterInAction.Skill_1.Icon;
+        Btn_Skill_2.GetComponent<Image>().sprite = monsterInAction.Skill_2.Icon;
+        Btn_Ultimate_Skill.GetComponent<Image>().sprite = monsterInAction.Skill_Ultimate.Icon;
+        Btn_Skill_1.interactable = monsterInAction.CanApplySkill_1();
+        Btn_Skill_2.interactable = monsterInAction.CanApplySkill_2();
+        Btn_Ultimate_Skill.interactable = monsterInAction.CanApplyUltimateSkill();
+        
+        // 开始默认不选择技能
+        currentSkillIndex = 0;
+        battleSession.UpdateMonsterTarget(0);
     }
     protected override void OnHide()
     {
@@ -45,10 +44,6 @@ public class BattleWindow : WindowBase
         Btn_Skill_1.onClick.RemoveListener(OnSkill_1ButtonClicked);
         Btn_Skill_2.onClick.RemoveListener(OnSkill_2ButtonClicked);
         Btn_Ultimate_Skill.onClick.RemoveListener(OnUltimateSkillButtonClicked);
-    }
-    public void UpdateSkillIcon()
-    {
-        Monster monster = battleSession.MonsterInAction;
     }
     private void OnSkill_1ButtonClicked()
     {

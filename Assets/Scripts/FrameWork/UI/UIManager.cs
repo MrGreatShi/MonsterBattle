@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 public class UIManager : SingletonMono<UIManager>
@@ -36,6 +37,7 @@ public class UIManager : SingletonMono<UIManager>
         {
             GameObject layerObject = new GameObject(layer.ToString());
             Canvas canvas = layerObject.AddComponent<Canvas>();
+            layerObject.AddComponent<GraphicRaycaster>();
             RectTransform layerTransform = layerObject.GetComponent<RectTransform>();
             layerTransform.SetParent(UIRoot);
             layerTransform.localPosition = Vector3.zero;

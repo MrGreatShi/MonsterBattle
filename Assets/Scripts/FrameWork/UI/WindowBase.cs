@@ -4,7 +4,8 @@ using Cysharp.Threading.Tasks;
 public abstract class WindowBase : MonoBehaviour
 {
     public abstract string windowName { get; }
-    public virtual UIManager.UILayer Layer { get; } = UIManager.UILayer.Middle;
+    [SerializeField] private UIManager.UILayer layer = UIManager.UILayer.Middle;
+    public UIManager.UILayer Layer => layer;
     [SerializeField] private bool useShowAnimation = false;
     [SerializeField] private bool useHideAnimation = false;
     [SerializeField] private bool destroyOnHide = false;

@@ -38,9 +38,16 @@ public class BattleSession : MonoBehaviour
     private int roundsNum = 0;
     private Monster monsterInAction;
     private int skillId;
+    private struct ActionInfo
+    {
+        public Monster actor;
+        public int skillId;
+        public Monster target;
+    }
+    Queue<ActionInfo> actionQueue = new Queue<ActionInfo>();
     private List<Monster> monstersInBattle;
     private List<Monster> monstersWaitingInRound;
-    private MonsterInfoWindow infoWindows;
+    private MonsterInfoWindow infoWindow;
     [SerializeField] GameObject actSign;
     public Monster MonsterInAction => monsterInAction;
     private bool isMonsterActFinshed = false;
@@ -102,7 +109,6 @@ public class BattleSession : MonoBehaviour
             enemyMonster.Init(0, false);
             monstersInBattle.Add(enemyMonster);
         }
-        UIManager.Instance.Show("MonsterInfoWindow");
         await UniTask.Delay(1000); // Simulate some preparation time
         // Load battle scene resources
         // Initialize battle state
@@ -112,64 +118,70 @@ public class BattleSession : MonoBehaviour
     async UniTask StartBattle()
     {
         Debug.Log("Battle Started!");
-        infoWindows = FindObjectOfType<MonsterInfoWindow>();
-        while(infoWindows == null)
+        UIManager.Instance.Show("MonsterInfoWindow");
+        UIManager.Instance.Show("DetailWindow");
+        while(infoWindow == null)
         {
             await UniTask.Delay(100); // Wait until the MonsterInfoWindow is available
-            infoWindows = FindObjectOfType<MonsterInfoWindow>();
+            infoWindow = FindObjectOfType<MonsterInfoWindow>();
         }
         BuffManager.Instance.Reset();
-        await SetBattleState(BattleState.Start);
+        SetBattleState(BattleState.Start);
+        while (currentState != BattleState.Completed)
+        {
+            await CompleteCurrentState();
+            ContinueBattle();
+        }
         // Start the battle logic
         // This could involve spawning enemies, starting timers, etc.
     }
-    public async UniTask ContinueBattle()
+    public void ContinueBattle()
     {
-        await UniTask.Delay(1000);
         switch (currentState)
         {
             case BattleState.Start:
-                await SetBattleState(BattleState.RoundStart);
+                SetBattleState(BattleState.RoundStart);
                 break;
             case BattleState.RoundStart:
-                await SetBattleState(BattleState.ActionTurnStart);
+                SetBattleState(BattleState.ActionTurnStart);
                 break;
             case BattleState.ActionTurnStart:
-                await SetBattleState(BattleState.ActionTurn);
+                SetBattleState(BattleState.ActionTurn);
                 break;
             case BattleState.ActionTurn:
-                await SetBattleState(BattleState.ActionTurnEnd);
+                SetBattleState(BattleState.ActionTurnEnd);
                 break;
             case BattleState.ActionTurnEnd:
                 if (monstersWaitingInRound.Count > 0)
                 {
                     SortMonstersWaitingInRound();
-                    await SetBattleState(BattleState.ActionTurnStart);
+                    SetBattleState(BattleState.ActionTurnStart);
                 }
                 else
                 {
-                    await SetBattleState(BattleState.RoundEnd);
+                    SetBattleState(BattleState.RoundEnd);
                 }
                 break;
             case BattleState.RoundEnd:
-                await SetBattleState(BattleState.RoundStart);
+                SetBattleState(BattleState.RoundStart);
                 break;
             case BattleState.End:
-                await SetBattleState(BattleState.Completed);
+                SetBattleState(BattleState.Completed);
                 break;
         }
     }
 
-    async UniTask SetBattleState(BattleState newState)
+    public void SetBattleState(BattleState newState)
     {
         currentState = newState;
-        // Handle state-specific logic here
+    }
+    async UniTask CompleteCurrentState()
+    {
         switch (currentState)
         {
             case BattleState.Start:
                 Debug.Log("<color=green>[BattleSession] 战斗开始.</color>");
                 EventBus.Instance.Publish<BattleStartEvent>(new BattleStartEvent());
-                await ContinueBattle();
                 break;
             case BattleState.RoundStart:
                 roundsNum++;
@@ -177,9 +189,9 @@ public class BattleSession : MonoBehaviour
                 EventBus.Instance.Publish<RoundStartEvent>(new RoundStartEvent { roundNum = roundsNum });
                 ResetMonsterSequenceForNewRound();
                 SortMonstersWaitingInRound();
-                await ContinueBattle();
                 break;
             case BattleState.ActionTurnStart:
+                actionQueue.Clear();
                 monsterInAction = monstersWaitingInRound[0];
                 monstersWaitingInRound.RemoveAt(0);
                 actSign.SetActive(true);
@@ -187,40 +199,33 @@ public class BattleSession : MonoBehaviour
                 Debug.Log($"<color=green>[BattleSession] --{monsterInAction.Name}-- 行动回合开始.</color>");
                 monsterInAction.StartActionTurn();
                 EventBus.Instance.Publish<ActionTurnStartEvent>(new ActionTurnStartEvent { roundNum = roundsNum, monster = monsterInAction });
-                UIManager.Instance.Show("BattleWindow", monsterInAction.Name);
-                skillId = 1; // Default to Skill 1
+                UIManager.Instance.Show("BattleWindow");
+                skillId = 0; // Default to no skill selected
                 isMonsterActFinshed = false;
-                await ContinueBattle();
                 break;
             case BattleState.ActionTurn:
                 await WaitForMonsterActionCompletion();
                 UIManager.Instance.Hide("BattleWindow");
-                if(actSign != null)
-                {
-                    actSign.SetActive(false);
-                }
-                infoWindows.HideAllTargetIcons();
-                await ContinueBattle();
+                if(actSign != null) actSign.SetActive(false);
+                infoWindow.HideAllTargetIcons();
                 break;
             case BattleState.ActionTurnEnd:
                 Debug.Log($"<color=green>[BattleSession] --{monsterInAction.Name}-- 行动回合结束.</color>");
                 EventBus.Instance.Publish<ActionTurnEndEvent>(new ActionTurnEndEvent { roundNum = roundsNum, monster = monsterInAction });
-                await ContinueBattle();
                 break;
             case BattleState.RoundEnd:
                 Debug.Log($"<color=green>[BattleSession] 回合 --{roundsNum}-- 结束.</color>");
                 EventBus.Instance.Publish<RoundEndEvent>(new RoundEndEvent { roundNum = roundsNum });
-                await ContinueBattle();
                 break;
             case BattleState.End:
                 Debug.Log("<color=green>[BattleSession] 战斗结束.</color>");
                 EventBus.Instance.Publish<BattleEndEvent>(new BattleEndEvent { isWin = false });
-                await ContinueBattle();
                 break;
             case BattleState.Completed:
                 Debug.Log("<color=green>[BattleSession] 战斗完成.</color>");
                 break;
         }
+        await WaitForAllActionsToComplete();
     }
     private void ResetMonsterSequenceForNewRound()
     {
@@ -237,26 +242,35 @@ public class BattleSession : MonoBehaviour
     {
         monstersWaitingInRound.Sort((a, b) =>
         {
-            if(a.speed == b.speed)
+            if(a.Speed == b.Speed)
             {
-                if(a.health == b.health)
+                if(a.Health == b.Health)
                 {
-                    return b.attack.CompareTo(a.attack); // They are equal in speed and health, bigger attack goes first
+                    return b.Attack.CompareTo(a.Attack); // They are equal in Speed and Health, bigger Attack goes first
                 }
-                return b.health.CompareTo(a.health); // Sort in descending order of health, bigger health goes first
+                return b.Health.CompareTo(a.Health); // Sort in descending order of Health, bigger Health goes first
             }
-            return b.speed.CompareTo(a.speed); // Sort in descending order of speed, bigger speed goes first
+            return b.Speed.CompareTo(a.Speed); // Sort in descending order of Speed, bigger Speed goes first
         });
     }
     private UniTask WaitForMonsterActionCompletion()
     {
         return UniTask.WaitUntil(() => isMonsterActFinshed);
     }
+    private async UniTask WaitForAllActionsToComplete()
+    {
+        await UniTask.Delay(50); // Wait for 50ms before checking again
+        while(actionQueue.Count > 0)
+        {
+            ActionInfo action = actionQueue.Dequeue();
+            await action.actor.Apply(action.skillId, action.target);
+        }
+    }
     public void ConfirmTarget(Monster target)
     {
         if(monsterInAction != null && target != null)
         {
-            monsterInAction.ApplySkill(skillId, target);
+            actionQueue.Enqueue(new ActionInfo { actor = monsterInAction, skillId = skillId, target = target });
             // Here you would implement the logic for the monster to perform its action on the target
             // For example, applying damage, effects, etc.
             // After the action is performed, mark the action as finished
@@ -271,26 +285,7 @@ public class BattleSession : MonoBehaviour
     {
         this.skillId = skillId;
         SkillTargetType type = monsterInAction.GetSkillTargetType(skillId);
-        for(int i = monstersInBattle.Count - 1; i >= 0; i--)
-        {
-            Monster monster = monstersInBattle[i];
-            if(!monster.IsAlive) continue;
-            if(monster == monsterInAction && type == SkillTargetType.Self)
-            {   
-                infoWindows.SetAsTarget(i, true);
-            } 
-            else if(monsterInAction.IsHostile(monster) && type == SkillTargetType.Enemy)
-            {
-                infoWindows.SetAsTarget(i,true);
-            }
-            else if(!monsterInAction.IsHostile(monster) && type == SkillTargetType.Ally)
-            {
-                infoWindows.SetAsTarget(i, true);
-            }
-            else
-            {
-                infoWindows.SetAsTarget(i, false);
-            }
-        }
+        infoWindow.UpdateTargetIcons(monsterInAction, type);
     }
 }
+

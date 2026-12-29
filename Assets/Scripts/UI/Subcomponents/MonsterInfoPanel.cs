@@ -7,15 +7,14 @@ using TMPro;
 public class MonsterInfoPanel : MonoBehaviour
 {
     [SerializeField] private TMP_Text monsterNameText;
-    [SerializeField] private Image healthFill;
+    [SerializeField] private Image HealthFill;
     [SerializeField] private Image targetIcon;
-    [SerializeField] private Transform energyContainer;
+    [SerializeField] private Transform EnergyContainer;
     [SerializeField] private Transform buffContainer;
     [SerializeField] private Sprite spriteEnergyFull;
     [SerializeField] private Sprite spriteEnergyEmpty;
     private Monster monster = null;
-    private BuffHandler buffHandler = null;
-    private SimpleObjectPool energyIconPool = null;
+    private SimpleObjectPool EnergyIconPool = null;
     private SimpleObjectPool buffIconPool = null;
     public void SetMonster(Monster monster)
     {
@@ -24,32 +23,32 @@ public class MonsterInfoPanel : MonoBehaviour
         monsterNameText.text = monster.Name;
         UpdateHealthBar();
         UpdateEnergyBar();
-        buffHandler = BuffManager.Instance.GetBuffHandler(monster);
+        UpdateBuffs();
     }
     public void UpdateHealthBar()
     {
-        healthFill.fillAmount = (float)monster.health / monster.DefaultHealth;
+        HealthFill.fillAmount = (float)monster.Health / monster.DefaultHealth;
     }
     public async void UpdateEnergyBar()
     {
-        if(energyIconPool == null)
+        if(EnergyIconPool == null)
         {
-            energyIconPool = await PoolManager.Instance.GetPool("EnergyIcon");
+            EnergyIconPool = await PoolManager.Instance.GetPool("EnergyIcon");
         }
-        foreach(Transform child in energyContainer)
+        while (EnergyContainer.childCount > 0)
         {
-            energyIconPool.ReturnObject(child.gameObject);
+            EnergyIconPool.ReturnObject(EnergyContainer.GetChild(0).gameObject);
         }
-        for(int i = 0; i < monster.maxEnergy; i++)
+        for(int i = 0; i < monster.MaxEnergy; i++)
         {
-            GameObject energyIconObj = energyIconPool.GetObject();
-            energyIconObj.transform.SetParent(energyContainer, false);
-            Image energyImage = energyIconObj.GetComponent<Image>();
-            if(energyImage == null)
+            GameObject EnergyIconObj = EnergyIconPool.GetObject();
+            EnergyIconObj.transform.SetParent(EnergyContainer, false);
+            Image EnergyImage = EnergyIconObj.GetComponent<Image>();
+            if(EnergyImage == null)
             {
-                energyImage = energyIconObj.AddComponent<Image>();
+                EnergyImage = EnergyIconObj.AddComponent<Image>();
             }
-            energyImage.sprite = (i < monster.energy) ? spriteEnergyFull : spriteEnergyEmpty;
+            EnergyImage.sprite = (i < monster.Energy) ? spriteEnergyFull : spriteEnergyEmpty;
         }
     }
     public async void UpdateBuffs()
@@ -62,7 +61,7 @@ public class MonsterInfoPanel : MonoBehaviour
         {
             buffIconPool.ReturnObject(child.gameObject);
         }
-        foreach (var buff in buffHandler.GetAllBuffs())
+        foreach (var buff in BuffManager.Instance.GetBuffHandler(monster).GetAllBuffs())
         {
             GameObject buffIconObj = buffIconPool.GetObject();
             buffIconObj.transform.SetParent(buffContainer, false);

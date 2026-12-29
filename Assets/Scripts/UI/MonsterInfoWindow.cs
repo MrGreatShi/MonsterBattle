@@ -19,6 +19,10 @@ public class MonsterInfoWindow : WindowBase
     protected override void OnShow(object args)
     {
         base.OnShow(args);
+        UpdatePanelPosition();
+    }
+    public void UpdatePanelPosition()
+    {
         Camera mainCamera = Camera.main;
         for(int i = 0; i < battleSession.monstersCount; i++)
         {
@@ -33,7 +37,10 @@ public class MonsterInfoWindow : WindowBase
                 if(RectTransformUtility.ScreenPointToLocalPointInRectangle(
                     canvasRect, (Vector2)hitScreenPosition, null, out Vector2 canvasPosition))
                 {
-                    panelRect.anchoredPosition = canvasPosition;
+                    Vector3 panelLocalPosition = panelRect.localPosition;
+                    panelLocalPosition.x = canvasPosition.x;
+                    panelLocalPosition.y = canvasPosition.y;
+                    panelRect.localPosition = panelLocalPosition;
                     monsterInfoPanels[i].SetMonster(monster);
                     monsterInfoPanels[i].gameObject.SetActive(true);
                 }
@@ -57,6 +64,28 @@ public class MonsterInfoWindow : WindowBase
             panel.SetAsTarget(false);
         }
     }
-    public void UpdateHealthBar(int index) => monsterInfoPanels[index].UpdateHealthBar();
-    public void SetAsTarget(int index, bool canBeTarget) => monsterInfoPanels[index].SetAsTarget(canBeTarget);
+    public void UpdateTargetIcons(Monster monsterInAction, SkillTargetType targetType)
+    {
+        for(int i = 0; i < battleSession.monstersCount; i++)
+        {
+            Monster monster = battleSession.GetMonsterAtIndex(i);
+            if(!monster.IsAlive) continue;
+            if(monster == monsterInAction && targetType == SkillTargetType.Self)
+            {   
+                monsterInfoPanels[i].SetAsTarget(true);
+            } 
+            else if(monsterInAction.IsHostile(monster) && targetType == SkillTargetType.Enemy)
+            {
+                monsterInfoPanels[i].SetAsTarget(true);
+            }
+            else if(!monsterInAction.IsHostile(monster) && targetType == SkillTargetType.Ally)
+            {
+                monsterInfoPanels[i].SetAsTarget(true);
+            }
+            else
+            {
+                monsterInfoPanels[i].SetAsTarget(false);
+            }
+        }
+    }
 }

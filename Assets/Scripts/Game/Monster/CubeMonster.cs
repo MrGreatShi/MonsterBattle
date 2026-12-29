@@ -1,46 +1,35 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Cysharp.Threading.Tasks;
 
 public sealed class CubeMonster : Monster
 {
-    public override bool CanUseSkill_1()
+    public async override UniTask ApplySkill_1(Monster target)
     {
-        return skill_1_cooldown == 0 ;
+        await base.ApplySkill_1(target);
+        target.TakeDamege(Attack);
     }
-    public override bool CanUseSkill_2()
+
+    public async override UniTask ApplySkill_2(Monster target)
     {
-        return skill_2_cooldown == 0 ;
-    }
-    public override bool CanUseUltimateSkill()
-    {
-        return ultimate_skill_cooldown == 0 && energy >= 2;
-    }
-    public override void ApplySkill_1(Monster target)
-    {
-        base.ApplySkill_1(target);
-        target.TakeDamege(attack);
-    }
-    public override void ApplySkill_2(Monster target)
-    {
-        base.ApplySkill_2(target);
-        List<Monster> allMonsters = BattleSession.Instance.GetAllMonsterEnemies(isAlly);
+        await base.ApplySkill_2(target);
+        List<Monster> allMonsters = BattleSession.Instance.GetAllMonsterEnemies(IsAlly);
         allMonsters.Remove(target); // Exclude the primary target from the random selection
         Monster[] targets = Random.GetRandomSubset<Monster>(allMonsters.ToArray(), 2);
         foreach (var monster in targets)
         {
-            monster.TakeDamege(attack);
+            monster.TakeDamege(Attack);
         }
-        target.TakeDamege(attack);
+        target.TakeDamege(Attack);
     }
-    public override void ApplyUltimateSkill(Monster target)
+    public async override UniTask ApplyUltimateSkill(Monster target)
     {
-        base.ApplyUltimateSkill(target);
-        List<Monster> allMonsters = BattleSession.Instance.GetAllMonsterEnemies(isAlly);
+        await base.ApplyUltimateSkill(target);
+        List<Monster> allMonsters = BattleSession.Instance.GetAllMonsterEnemies(IsAlly);
         foreach (var monster in allMonsters)
         {
-            monster.TakeDamege(attack * 2);
+            monster.TakeDamege(Attack * 3);
         }
-        energy -= 2; // Consume 2 energy for ultimate skill
     }
 }

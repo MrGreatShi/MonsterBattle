@@ -216,7 +216,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &5826990740579192904
 RectTransform:
   m_ObjectHideFlags: 0
@@ -368,10 +368,10 @@ RectTransform:
   - {fileID: 2962870615223987452}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1920, y: 1080}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4854822950677332105
 CanvasRenderer:
@@ -424,9 +424,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   monsterNameText: {fileID: 7215148140406012479}
-  healthFill: {fileID: 839357682201187227}
+  HealthFill: {fileID: 839357682201187227}
   targetIcon: {fileID: 7988667037039865836}
-  energyContainer: {fileID: 7027528467463379429}
+  EnergyContainer: {fileID: 7027528467463379429}
   buffContainer: {fileID: 2962870615223987452}
   spriteEnergyFull: {fileID: 21300000, guid: faef626b0d54111408a894c0b5c51c03, type: 3}
   spriteEnergyEmpty: {fileID: 21300000, guid: c3cf9d54646b4074caf74f1682b770c1, type: 3}
