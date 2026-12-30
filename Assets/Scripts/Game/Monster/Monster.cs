@@ -8,15 +8,19 @@ public abstract class Monster : MonoBehaviour
     [Header("基础属性")]
     [SerializeField] protected MonsterSetting setting;
     public string Name => setting.monsterName;
+    public Sprite Icon => setting.monsterIcon;
     protected int starLevel;
     public int StarLevel => starLevel;
     public int DefaultHealth => setting.attributes[starLevel].Health;
     public int DefaultAttack => setting.attributes[starLevel].Attack;
     public int DefaultDefense => setting.attributes[starLevel].Defense;
     public int DefaultSpeed => setting.Speed;
-    public Skill Skill_1 => setting.skill_1;
-    public Skill Skill_2 => setting.skill_2;
-    public Skill Skill_Ultimate => setting.skill_Ultimate;
+    private Skill runtimeSkill1;
+    private Skill runtimeSkill2;
+    private Skill runtimeSkillUltimate;
+    public Skill Skill_1 => runtimeSkill1 ?? setting.skill_1;
+    public Skill Skill_2 => runtimeSkill2 ?? setting.skill_2;
+    public Skill Skill_Ultimate => runtimeSkillUltimate ?? setting.skill_Ultimate;
     public void Init(int starLevel)
     {
         if(starLevel < 0 || starLevel >= MonsterSetting.MaxStarLevel)
@@ -73,6 +77,9 @@ public abstract class Monster : MonoBehaviour
         Speed = DefaultSpeed;
         Energy = 0;
         MaxEnergy = setting.MaxEnergy;
+        runtimeSkill1 = setting.skill_1.CreateRuntimeCopy();
+        runtimeSkill2 = setting.skill_2.CreateRuntimeCopy();
+        runtimeSkillUltimate = setting.skill_Ultimate.CreateRuntimeCopy();
         Skill_1.Reset();
         Skill_2.Reset();
         Skill_Ultimate.Reset();
@@ -144,17 +151,17 @@ public abstract class Monster : MonoBehaviour
     public async virtual UniTask ApplySkill_1(Monster target)
     {
         Skill_1.Claim();
-        energy -= Skill_1.energyCost;
+        Energy -= Skill_1.energyCost;
     }
     public async virtual UniTask ApplySkill_2(Monster target)
     {
         Skill_2.Claim();
-        energy -= Skill_2.energyCost;
+        Energy -= Skill_2.energyCost;
     }
     public async virtual UniTask ApplyUltimateSkill(Monster target)
     {
         Skill_Ultimate.Claim();
-        energy -= Skill_Ultimate.energyCost;
+        Energy -= Skill_Ultimate.energyCost;
     }
     public void TakeDamege(int damage)
     {
@@ -168,9 +175,17 @@ public abstract class Monster : MonoBehaviour
         if(Health <= 0)
         {
             Health = 0;
-            isAlive = false;
-            Debug.Log($"<color=red>Monster {Name} has died.</color>");
+            HandleDeath();
         }
+    }
+    private void HandleDeath()
+    {
+        isAlive = false;
+        BattleSession.Instance.HandleMonsterDeath(this);
+        Debug.Log($"<color=red>Monster {Name} has died.</color>");
+        infoPanel?.gameObject.SetActive(false);
+        gameObject.SetActive(false);
+        
     }
     public void Heal(int amount)
     {

@@ -15,7 +15,7 @@ public class SphereMonster : Monster
     public async override UniTask ApplySkill_2(Monster target)
     {
         await base.ApplySkill_2(target);
-        target.TakeDamege(Attack);
+        target.Heal(Attack);
         Monster leastHealthMonster = BattleSession.Instance.GetAllMonsterAllies(IsAlly).MonsterWithLeatHealth();
         if (leastHealthMonster != null)
         {

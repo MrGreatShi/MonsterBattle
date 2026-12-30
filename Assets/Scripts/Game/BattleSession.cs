@@ -46,8 +46,10 @@ public class BattleSession : MonoBehaviour
     }
     Queue<ActionInfo> actionQueue = new Queue<ActionInfo>();
     private List<Monster> monstersInBattle;
-    private List<Monster> monstersWaitingInRound;
+    private ActionController actionController;
+    public ActionController ActionController => actionController;
     private MonsterInfoWindow infoWindow;
+    private BattleWindow battleWindow;
     [SerializeField] GameObject actSign;
     public Monster MonsterInAction => monsterInAction;
     private bool isMonsterActFinshed = false;
@@ -85,7 +87,7 @@ public class BattleSession : MonoBehaviour
     {
         currentState = BattleState.Preparing;
         monstersInBattle = new List<Monster>();
-        monstersWaitingInRound = new List<Monster>();
+        actionController = new ActionController();
         handler = new ResourceAcqHandler<GameObject>();
         await ReadyForBattle();
         await StartBattle();
@@ -97,13 +99,13 @@ public class BattleSession : MonoBehaviour
         GameObject sphere = await handler.LoadAsync("SphereMonster");
         for(int i = 0; i < 5; i++)
         {
-            GameObject allyInstance = Random.GetRandomBool() ? Instantiate(cube, allyPositions[i], Quaternion.identity) : Instantiate(sphere, allyPositions[i], Quaternion.identity);
+            GameObject allyInstance = i % 2 == 0 ? Instantiate(cube, allyPositions[i], Quaternion.identity) : Instantiate(sphere, allyPositions[i], Quaternion.identity);
             Monster allyMonster = allyInstance.GetComponent<Monster>();
             BuffManager.Instance.GetBuffHandler(allyMonster); // Ensure BuffHandler is created for the ally monster
             allyMonster.Init(0, true);
             monstersInBattle.Add(allyMonster);
 
-            GameObject enemyInstance = Random.GetRandomBool() ? Instantiate(cube, enemyPositions[i], Quaternion.identity) : Instantiate(sphere, enemyPositions[i], Quaternion.identity);
+            GameObject enemyInstance = i % 2 == 0 ? Instantiate(cube, enemyPositions[i], Quaternion.identity) : Instantiate(sphere, enemyPositions[i], Quaternion.identity);
             Monster enemyMonster = enemyInstance.GetComponent<Monster>();
             BuffManager.Instance.GetBuffHandler(enemyMonster); // Ensure BuffHandler is created for the enemy monster
             enemyMonster.Init(0, false);
@@ -152,9 +154,8 @@ public class BattleSession : MonoBehaviour
                 SetBattleState(BattleState.ActionTurnEnd);
                 break;
             case BattleState.ActionTurnEnd:
-                if (monstersWaitingInRound.Count > 0)
+                if (!actionController.IsFinished)
                 {
-                    SortMonstersWaitingInRound();
                     SetBattleState(BattleState.ActionTurnStart);
                 }
                 else
@@ -183,40 +184,56 @@ public class BattleSession : MonoBehaviour
                 Debug.Log("<color=green>[BattleSession] 战斗开始.</color>");
                 EventBus.Instance.Publish<BattleStartEvent>(new BattleStartEvent());
                 break;
+
             case BattleState.RoundStart:
                 roundsNum++;
+                actionController.ResetRound(monstersInBattle);
                 Debug.Log($"<color=green>[BattleSession] 回合 --{roundsNum}-- 开始.</color>");
-                EventBus.Instance.Publish<RoundStartEvent>(new RoundStartEvent { roundNum = roundsNum });
-                ResetMonsterSequenceForNewRound();
-                SortMonstersWaitingInRound();
+                EventBus.Instance.Publish<RoundStartEvent>(new RoundStartEvent { roundNum = roundsNum });               
                 break;
+
             case BattleState.ActionTurnStart:
-                actionQueue.Clear();
-                monsterInAction = monstersWaitingInRound[0];
-                monstersWaitingInRound.RemoveAt(0);
+                actionQueue.Clear();                
+                actionController.Sort();    
+                List<Monster> waitingMonsters = new List<Monster>(actionController.GetMonstersWaitingInRound());
+                if(!actionController.GetNextMonsterInAction(out monsterInAction))
+                {
+                    Debug.LogWarning("No monster available for action turn.");
+                    return;
+                }
                 actSign.SetActive(true);
                 actSign.transform.position = monsterInAction.transform.position + new Vector3(0, 0.01f, 0); // Position the sign above the monster
                 Debug.Log($"<color=green>[BattleSession] --{monsterInAction.Name}-- 行动回合开始.</color>");
                 monsterInAction.StartActionTurn();
                 EventBus.Instance.Publish<ActionTurnStartEvent>(new ActionTurnStartEvent { roundNum = roundsNum, monster = monsterInAction });
-                UIManager.Instance.Show("BattleWindow");
                 skillId = 0; // Default to no skill selected
+                UIManager.Instance.Show("BattleWindow");
+                while(battleWindow == null)
+                {
+                    await UniTask.Delay(50); // Wait until the BattleWindow is available
+                    battleWindow = FindObjectOfType<BattleWindow>();
+                }
+                battleWindow.UpdateActionSequence(waitingMonsters); 
                 isMonsterActFinshed = false;
                 break;
+
             case BattleState.ActionTurn:
                 await WaitForMonsterActionCompletion();
                 UIManager.Instance.Hide("BattleWindow");
                 if(actSign != null) actSign.SetActive(false);
                 infoWindow.HideAllTargetIcons();
                 break;
+
             case BattleState.ActionTurnEnd:
                 Debug.Log($"<color=green>[BattleSession] --{monsterInAction.Name}-- 行动回合结束.</color>");
                 EventBus.Instance.Publish<ActionTurnEndEvent>(new ActionTurnEndEvent { roundNum = roundsNum, monster = monsterInAction });
                 break;
+
             case BattleState.RoundEnd:
                 Debug.Log($"<color=green>[BattleSession] 回合 --{roundsNum}-- 结束.</color>");
                 EventBus.Instance.Publish<RoundEndEvent>(new RoundEndEvent { roundNum = roundsNum });
                 break;
+
             case BattleState.End:
                 Debug.Log("<color=green>[BattleSession] 战斗结束.</color>");
                 EventBus.Instance.Publish<BattleEndEvent>(new BattleEndEvent { isWin = false });
@@ -224,34 +241,9 @@ public class BattleSession : MonoBehaviour
             case BattleState.Completed:
                 Debug.Log("<color=green>[BattleSession] 战斗完成.</color>");
                 break;
+
         }
         await WaitForAllActionsToComplete();
-    }
-    private void ResetMonsterSequenceForNewRound()
-    {
-        monstersWaitingInRound.Clear();
-        for(int i = monstersInBattle.Count - 1; i >= 0; i--)
-        {
-            if(monstersInBattle[i].IsAlive)
-            {
-                monstersWaitingInRound.Add(monstersInBattle[i]);
-            }
-        }
-    }
-    private void SortMonstersWaitingInRound()
-    {
-        monstersWaitingInRound.Sort((a, b) =>
-        {
-            if(a.Speed == b.Speed)
-            {
-                if(a.Health == b.Health)
-                {
-                    return b.Attack.CompareTo(a.Attack); // They are equal in Speed and Health, bigger Attack goes first
-                }
-                return b.Health.CompareTo(a.Health); // Sort in descending order of Health, bigger Health goes first
-            }
-            return b.Speed.CompareTo(a.Speed); // Sort in descending order of Speed, bigger Speed goes first
-        });
     }
     private UniTask WaitForMonsterActionCompletion()
     {
@@ -286,6 +278,24 @@ public class BattleSession : MonoBehaviour
         this.skillId = skillId;
         SkillTargetType type = monsterInAction.GetSkillTargetType(skillId);
         infoWindow.UpdateTargetIcons(monsterInAction, type);
+    }
+    public void HandleMonsterDeath(Monster monster)
+    {
+        actionController.RemoveMonsterFromWaiting(monster);
+        BuffManager.Instance.Clear(monster, true); // Clear buffs on death
+        if(monster == monsterInAction)
+        {
+            isMonsterActFinshed = true; // End the current monster's action turn if it dies
+        }
+    }
+    public void HandleMonsterRevive(Monster monster)
+    {
+        if(!monstersInBattle.Contains(monster))
+        {
+            Debug.LogWarning($"Monster {monster.Name} is not part of the battle. Cannot revive.");
+            return;
+        }
+        actionController.AddMonsterToWaiting(monster);
     }
 }
 

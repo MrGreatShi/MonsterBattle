@@ -76,6 +76,10 @@ public abstract class BuffBase : ScriptableObject
         layer = Mathf.Clamp(initialLayer, 1, maxLayer);
         duration = defaultDuration;
     }
+    internal void UpdateCaster(Monster caster)
+    {
+        this.caster = caster;
+    }
     public void ModifyLayer(int change)
     {
         int newLayer = Mathf.Clamp(layer + change, 0, maxLayer);
@@ -85,7 +89,9 @@ public abstract class BuffBase : ScriptableObject
         }
         if(newLayer != layer)
         {
-            OnBuffModifyLayer(newLayer - layer);
+            int layerChange = newLayer - layer;
+            layer = newLayer;
+            OnBuffModifyLayer(layerChange);
             if(refreshDurationOnLayerChange)
             {
                 duration = defaultDuration;

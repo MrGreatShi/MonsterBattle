@@ -18,9 +18,8 @@ public class UIManager : SingletonMono<UIManager>
     private readonly Dictionary<UILayer, RectTransform> layerDic = new Dictionary<UILayer, RectTransform>();
     private readonly ResourceAcqHandler<GameObject> handler = new ResourceAcqHandler<GameObject>();
     [SerializeField] private Transform UIRoot;
-    protected override void Awake()
+    void Start()
     {
-        base.Awake();
         EnsureLayers();
     }
     private void EnsureLayers()

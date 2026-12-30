@@ -2,14 +2,19 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class BattleWindow : WindowBase
 {
     public override string windowName => "BattleWindow";
     private BattleSession battleSession => BattleSession.Instance;
     [SerializeField] private Button Btn_Skill_1;
+    [SerializeField] private Transform Btn_Skill_1_Mask;
     [SerializeField] private Button Btn_Skill_2;
+    [SerializeField] private Transform Btn_Skill_2_Mask;
     [SerializeField] private Button Btn_Ultimate_Skill;
+    [SerializeField] private Transform Btn_Ultimate_Skill_Mask;
+    [SerializeField] private Transform actionSequenceFrame;
     private int currentSkillIndex;
     protected override void OnCreate()
     {
@@ -30,6 +35,21 @@ public class BattleWindow : WindowBase
         Btn_Skill_1.GetComponent<Image>().sprite = monsterInAction.Skill_1.Icon;
         Btn_Skill_2.GetComponent<Image>().sprite = monsterInAction.Skill_2.Icon;
         Btn_Ultimate_Skill.GetComponent<Image>().sprite = monsterInAction.Skill_Ultimate.Icon;
+        Btn_Skill_1_Mask.gameObject.SetActive(!monsterInAction.CanApplySkill_1());
+        if (!monsterInAction.Skill_1.IsCdReady)
+        {
+            Btn_Skill_1_Mask.GetComponentInChildren<TextMeshProUGUI>().text = $"{monsterInAction.Skill_1.CurrentCooldown}";
+        }
+        Btn_Skill_2_Mask.gameObject.SetActive(!monsterInAction.CanApplySkill_2());
+        if (!monsterInAction.Skill_2.IsCdReady)
+        {
+            Btn_Skill_2_Mask.GetComponentInChildren<TextMeshProUGUI>().text = $"{monsterInAction.Skill_2.CurrentCooldown}";
+        }
+        Btn_Ultimate_Skill_Mask.gameObject.SetActive(!monsterInAction.CanApplyUltimateSkill());
+        if (!monsterInAction.Skill_Ultimate.IsCdReady)
+        {
+            Btn_Ultimate_Skill_Mask.GetComponentInChildren<TextMeshProUGUI>().text = $"{monsterInAction.Skill_Ultimate.CurrentCooldown}";
+        }
         Btn_Skill_1.interactable = monsterInAction.CanApplySkill_1();
         Btn_Skill_2.interactable = monsterInAction.CanApplySkill_2();
         Btn_Ultimate_Skill.interactable = monsterInAction.CanApplyUltimateSkill();
@@ -83,5 +103,21 @@ public class BattleWindow : WindowBase
         currentSkillIndex = 3;
         battleSession.UpdateMonsterTarget(3);
         Btn_Ultimate_Skill.interactable = false;
+    }
+    public void UpdateActionSequence(List<Monster> monsterSequence)
+    {
+        int count = monsterSequence.Count;
+        for(int i = 0; i < actionSequenceFrame.childCount; i++)
+        {
+            if(i < count)
+            {
+                actionSequenceFrame.GetChild(i).gameObject.SetActive(true);
+                actionSequenceFrame.GetChild(i).GetComponent<Image>().sprite = monsterSequence[i].Icon;
+            }
+            else
+            {
+                actionSequenceFrame.GetChild(i).gameObject.SetActive(false);
+            }
+        }       
     }
 }

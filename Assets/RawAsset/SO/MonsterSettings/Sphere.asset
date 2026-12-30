@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Sphere
   m_EditorClassIdentifier: 
   monsterName: Sphere
+  monsterIcon: {fileID: 21300000, guid: a8d5975f018a68a42b5e51c347be8b89, type: 3}
   monsterType: 1
+  description: Sphere
   attributes:
   - Health: 800
     Attack: 40
@@ -39,7 +41,6 @@ MonoBehaviour:
   Speed: 95
   MaxEnergy: 2
   assetPath: []
-  description: Sphere
   skill_1:
     Name: sphere_skill_1
     Icon: {fileID: 0}

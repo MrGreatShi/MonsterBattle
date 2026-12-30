@@ -1,10 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class BootStraps : MonoBehaviour
 {
+    [SerializeField] private LoadSceneCanvas loadSceneCanvas;
     private bool isLoading = false;
     private bool isLoaded = false;
     // Start is called before the first frame update
@@ -15,8 +15,8 @@ public class BootStraps : MonoBehaviour
     void Update()
     {
         float progress = Time.time % 1;
-        LoadSceneCanvas.Instance.UpdateLoadingProgress(progress);
-        if(Keyboard.current.anyKey.wasPressedThisFrame)
+        loadSceneCanvas.UpdateLoadingProgress(progress);
+        if(progress >= 0.99f && !isLoaded)
         {
             isLoaded = true;
             isLoading = false;
@@ -29,7 +29,7 @@ public class BootStraps : MonoBehaviour
 
     private void TransferToNextScene(bool toMainScene = true, string sceneName = "")
     {
-        LoadSceneCanvas.Instance.SetLoadingText("Loading Next Scene...");
+        loadSceneCanvas.SetLoadingText("Loading Next Scene...");
         if (toMainScene)
         {
             UnityEngine.SceneManagement.SceneManager.LoadScene("MainScene");

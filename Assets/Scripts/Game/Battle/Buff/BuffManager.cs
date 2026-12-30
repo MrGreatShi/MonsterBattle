@@ -25,13 +25,17 @@ public class BuffManager : MonoBehaviour
     }
     public void Reset()
     {
-        Clear();
+        ClearAll();
     }
     public BuffHandler GetBuffHandler(Monster monster)
     {
         if (!buffHandlers.ContainsKey(monster))
         {
-            BuffHandler handler = monster.gameObject.AddComponent<BuffHandler>();
+            BuffHandler handler = monster.gameObject.GetComponent<BuffHandler>();
+            if (handler == null)
+            {
+                handler = monster.gameObject.AddComponent<BuffHandler>();
+            }
             buffHandlers.Add(monster, handler);
         }
         return buffHandlers[monster];
@@ -41,7 +45,19 @@ public class BuffManager : MonoBehaviour
         BuffHandler handler = GetBuffHandler(buff.Target);
         handler.AddBuff(buff, layer);
     }
-    public void Clear()
+    public void Clear(Monster monster, bool clearOnDeath = false)
+    {
+        if (buffHandlers.TryGetValue(monster, out BuffHandler handler))
+        {
+            
+            handler.ClearBuffs(clearOnDeath);
+            if(!clearOnDeath)
+            {
+                buffHandlers.Remove(monster);
+            }
+        }
+    }
+    public void ClearAll()
     {
         foreach (var handler in buffHandlers.Values)
         {

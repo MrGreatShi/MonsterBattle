@@ -18,6 +18,7 @@ public class BuffHandler : MonoBehaviour
     {
         if (activeBuffs.TryGetValue(buff.buffName, out BuffBase existingBuff))
         {
+            existingBuff.UpdateCaster(buff.Caster);
             existingBuff.ModifyLayer(layer);
             if (buff != existingBuff)
             {
@@ -48,7 +49,7 @@ public class BuffHandler : MonoBehaviour
         }
         buff.Target.UpdateBuffs();
     }
-    public void ClearBuffs()
+    public void ClearBuffs(bool clearOnDeath = false)
     {
         foreach (var buff in activeBuffs.Values)
         {
@@ -57,4 +58,23 @@ public class BuffHandler : MonoBehaviour
         activeBuffs.Clear();
         gameObject.GetComponent<Monster>().UpdateBuffs();
     }
+#if UNITY_EDITOR
+    [ContextMenu("Print Active Buffs")]
+    private void PrintActiveBuffs()
+    {
+        if (activeBuffs == null || activeBuffs.Count == 0)
+        {
+            Debug.Log($"[{name}] No active buffs.", this);
+            return;
+        }
+
+        foreach (BuffBase buff in activeBuffs.Values)
+        {
+            string casterName = buff.Caster != null ? buff.Caster.Name : "None";
+            Debug.Log(
+                $"Name: {buff.buffName} Description: {buff.description} \nCaster: {casterName} Layer: {buff.Layer} Duration: {buff.Duration}",
+                this);
+        }
+    }
+#endif
 }
