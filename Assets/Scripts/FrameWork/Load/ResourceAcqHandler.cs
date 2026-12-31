@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 
 public class ResourceAcqHandler<T> where T : Object
 {
-    // 每个 handler 对同一地址只持有一份引用，重新获取时使用新的请求标识。
+    // 同一 handler 对同一地址只持有一份引用，重复访问复用已加载资源。
     private readonly Dictionary<string, object> requests = new Dictionary<string, object>();
 
     public async UniTask<T> LoadAsync(string resName)
@@ -15,9 +15,9 @@ public class ResourceAcqHandler<T> where T : Object
             throw new ArgumentException("Resource address cannot be null or empty.", nameof(resName));
         }
 
-        if (requests.ContainsKey(resName))
+        if (requests.TryGetValue(resName, out object existingRequest))
         {
-            return null;
+            return existingRequest as T;
         }
 
         object request = new object();
@@ -45,6 +45,7 @@ public class ResourceAcqHandler<T> where T : Object
 
         if (asset is T resource)
         {
+            requests[resName] = resource;
             return resource;
         }
 

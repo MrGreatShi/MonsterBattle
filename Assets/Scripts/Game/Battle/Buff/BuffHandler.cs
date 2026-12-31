@@ -13,13 +13,20 @@ public class BuffHandler : MonoBehaviour
     {
         return new List<BuffBase>(activeBuffs.Values);
     }
-
+    public BuffBase GetBuff(string buffName)
+    {
+        if (activeBuffs.TryGetValue(buffName, out BuffBase buff))
+        {
+            return buff;
+        }
+        return null;
+    }
     public void AddBuff(BuffBase buff, int layer)
     {
         if (activeBuffs.TryGetValue(buff.buffName, out BuffBase existingBuff))
         {
             existingBuff.UpdateCaster(buff.Caster);
-            existingBuff.ModifyLayer(layer);
+            ModifyBuffLayer(buff.buffName, layer);
             if (buff != existingBuff)
             {
                 Destroy(buff);
@@ -29,16 +36,20 @@ public class BuffHandler : MonoBehaviour
         {
             activeBuffs.Add(buff.buffName, buff);
             buff.OnBuffAttached();
+            buff.Target.UpdateBuffs();
         }
-        buff.Target.UpdateBuffs();
     }
     public void ModifyBuffLayer(string buffName, int change)
     {
         if (activeBuffs.TryGetValue(buffName, out BuffBase buff))
         {
             buff.ModifyLayer(change);
+            // Removing the last layer already refreshes the panel in RemoveBuff.
+            if (buff.Layer > 0)
+            {
+                buff.Target.UpdateBuffs();
+            }
         }
-        buff.Target.UpdateBuffs();
     }
     public void RemoveBuff(string buffName)
     {
@@ -46,8 +57,8 @@ public class BuffHandler : MonoBehaviour
         {
             buff.OnBuffRemove();
             activeBuffs.Remove(buffName);
+            buff.Target.UpdateBuffs();
         }
-        buff.Target.UpdateBuffs();
     }
     public void ClearBuffs(bool clearOnDeath = false)
     {

@@ -4,6 +4,15 @@ using UnityEngine;
 
 public static class Random 
 {
+    public static float Range(float min, float max)
+    {
+        return UnityEngine.Random.Range(min, max);
+    }
+    /// <summary>
+    /// 返回一个随机布尔值，概率为指定的概率值（默认为0.5）。
+    /// </summary>
+    /// <param name="probability"></param>
+    /// <returns></returns>
     public static bool GetRandomBool(float probability = 0.5f)
     {
         return UnityEngine.Random.value < probability;
@@ -13,8 +22,7 @@ public static class Random
     {
         if (count > array.Length)
         {
-            Debug.LogError("Count cannot be greater than the length of the array.");
-            return null;
+            return array; // Return the entire array if count exceeds its length
         }
 
         List<T> list = new List<T>(array);

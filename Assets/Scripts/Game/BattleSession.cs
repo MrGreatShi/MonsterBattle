@@ -92,20 +92,23 @@ public class BattleSession : MonoBehaviour
         await ReadyForBattle();
         await StartBattle();
     }
+    [SerializeField] private List<MonsterName> allymonsters = new List<MonsterName>(5);
+    [SerializeField] private List<MonsterName> enemymonsters = new List<MonsterName>(5);
     async UniTask ReadyForBattle()
     {
         actSign.SetActive(false);
-        GameObject cube = await handler.LoadAsync("CubeMonster");
-        GameObject sphere = await handler.LoadAsync("SphereMonster");
+
         for(int i = 0; i < 5; i++)
         {
-            GameObject allyInstance = i % 2 == 0 ? Instantiate(cube, allyPositions[i], Quaternion.identity) : Instantiate(sphere, allyPositions[i], Quaternion.identity);
+            GameObject allyPrefab = await handler.LoadAsync(allymonsters[i].ToName());
+            GameObject allyInstance = Instantiate(allyPrefab, allyPositions[i], Quaternion.identity);
             Monster allyMonster = allyInstance.GetComponent<Monster>();
             BuffManager.Instance.GetBuffHandler(allyMonster); // Ensure BuffHandler is created for the ally monster
             allyMonster.Init(0, true);
             monstersInBattle.Add(allyMonster);
 
-            GameObject enemyInstance = i % 2 == 0 ? Instantiate(cube, enemyPositions[i], Quaternion.identity) : Instantiate(sphere, enemyPositions[i], Quaternion.identity);
+            GameObject enemyPrefab = await handler.LoadAsync(enemymonsters[i].ToName());
+            GameObject enemyInstance = Instantiate(enemyPrefab, enemyPositions[i], Quaternion.identity);
             Monster enemyMonster = enemyInstance.GetComponent<Monster>();
             BuffManager.Instance.GetBuffHandler(enemyMonster); // Ensure BuffHandler is created for the enemy monster
             enemyMonster.Init(0, false);
@@ -122,6 +125,12 @@ public class BattleSession : MonoBehaviour
         Debug.Log("Battle Started!");
         UIManager.Instance.Show("MonsterInfoWindow");
         UIManager.Instance.Show("DetailWindow");
+        UIManager.Instance.Show("BattleWindow");
+        while(battleWindow == null)
+        {
+            await UniTask.Delay(50); // Wait until the BattleWindow is available
+            battleWindow = FindObjectOfType<BattleWindow>();
+        }
         while(infoWindow == null)
         {
             await UniTask.Delay(100); // Wait until the MonsterInfoWindow is available
@@ -148,7 +157,12 @@ public class BattleSession : MonoBehaviour
                 SetBattleState(BattleState.ActionTurnStart);
                 break;
             case BattleState.ActionTurnStart:
-                SetBattleState(BattleState.ActionTurn);
+                if (monsterInAction == null)
+                {
+                    SetBattleState(BattleState.RoundEnd);
+                    break;
+                }
+                SetBattleState(monsterInAction.IsAlive ? BattleState.ActionTurn : BattleState.ActionTurnEnd);
                 break;
             case BattleState.ActionTurn:
                 SetBattleState(BattleState.ActionTurnEnd);
@@ -189,6 +203,7 @@ public class BattleSession : MonoBehaviour
                 roundsNum++;
                 actionController.ResetRound(monstersInBattle);
                 Debug.Log($"<color=green>[BattleSession] 回合 --{roundsNum}-- 开始.</color>");
+                battleWindow.UpdateRoundText(roundsNum);
                 EventBus.Instance.Publish<RoundStartEvent>(new RoundStartEvent { roundNum = roundsNum });               
                 break;
 
@@ -201,25 +216,24 @@ public class BattleSession : MonoBehaviour
                     Debug.LogWarning("No monster available for action turn.");
                     return;
                 }
-                actSign.SetActive(true);
-                actSign.transform.position = monsterInAction.transform.position + new Vector3(0, 0.01f, 0); // Position the sign above the monster
                 Debug.Log($"<color=green>[BattleSession] --{monsterInAction.Name}-- 行动回合开始.</color>");
+                isMonsterActFinshed = false;
+                skillId = 0; // Default to no skill selected
                 monsterInAction.StartActionTurn();
                 EventBus.Instance.Publish<ActionTurnStartEvent>(new ActionTurnStartEvent { roundNum = roundsNum, monster = monsterInAction });
-                skillId = 0; // Default to no skill selected
-                UIManager.Instance.Show("BattleWindow");
-                while(battleWindow == null)
+                // Start-of-turn effects can kill the actor before input is needed.
+                if (monsterInAction.IsAlive)
                 {
-                    await UniTask.Delay(50); // Wait until the BattleWindow is available
-                    battleWindow = FindObjectOfType<BattleWindow>();
-                }
-                battleWindow.UpdateActionSequence(waitingMonsters); 
-                isMonsterActFinshed = false;
+                    actSign.SetActive(true);
+                    actSign.transform.position = monsterInAction.transform.position + new Vector3(0, 0.01f, 0);
+                    UIManager.Instance.Show("MonsterSkillWindow");
+                }               
+                battleWindow.UpdateActionSequence(waitingMonsters);
                 break;
 
             case BattleState.ActionTurn:
                 await WaitForMonsterActionCompletion();
-                UIManager.Instance.Hide("BattleWindow");
+                UIManager.Instance.Hide("MonsterSkillWindow");
                 if(actSign != null) actSign.SetActive(false);
                 infoWindow.HideAllTargetIcons();
                 break;
@@ -260,7 +274,7 @@ public class BattleSession : MonoBehaviour
     }
     public void ConfirmTarget(Monster target)
     {
-        if(monsterInAction != null && target != null)
+        if(monsterInAction != null && monsterInAction.IsAlive && target != null)
         {
             actionQueue.Enqueue(new ActionInfo { actor = monsterInAction, skillId = skillId, target = target });
             // Here you would implement the logic for the monster to perform its action on the target
@@ -270,7 +284,7 @@ public class BattleSession : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("Either monsterInAction or target is null. Cannot confirm target.");
+            Debug.LogWarning("Cannot confirm target without a living actor and a target.");
         }
     }
     public void UpdateMonsterTarget(int skillId)

@@ -40,10 +40,23 @@ public class BuffManager : MonoBehaviour
         }
         return buffHandlers[monster];
     }
-    public void AttachBuff(BuffBase buff, int layer)
+    public void AttachBuff(BuffBase buff, Monster caster, Monster target, int layer)
     {
-        BuffHandler handler = GetBuffHandler(buff.Target);
-        handler.AddBuff(buff, layer);
+        BuffBase runtimeBuff = Instantiate(buff);
+        runtimeBuff.InitializeRuntime(caster, target, layer);
+
+        BuffHandler handler = GetBuffHandler(target);
+        handler.AddBuff(runtimeBuff, layer);
+    }
+    public bool GetBuffInfo(Monster monster, string buffName, out BuffBase buff)
+    {
+        buff = null;
+        if (buffHandlers.TryGetValue(monster, out BuffHandler handler))
+        {
+            buff = handler.GetBuff(buffName);
+            return buff != null;
+        }
+        return false;
     }
     public void Clear(Monster monster, bool clearOnDeath = false)
     {

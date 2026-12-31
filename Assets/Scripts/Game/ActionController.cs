@@ -58,6 +58,10 @@ public class ActionController
             {
                 if(a.Health == b.Health)
                 {
+                    if(a.Attack == b.Attack)
+                    {
+                        return Random.GetRandomBool()? -1 : 1; // They are equal in Speed, Health, and Attack
+                    }
                     return b.Attack.CompareTo(a.Attack); // They are equal in Speed and Health, bigger Attack goes first
                 }
                 return b.Health.CompareTo(a.Health); // Sort in descending order of Health, bigger Health goes first

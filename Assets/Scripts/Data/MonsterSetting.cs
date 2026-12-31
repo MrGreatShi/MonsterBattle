@@ -30,6 +30,9 @@ public class MonsterSetting : ScriptableObject
     public MonsterAttributes[] attributes = new MonsterAttributes[MaxStarLevel + 1];
     public int Speed;
     public int MaxEnergy;
+    public float criticalChance;
+    public float antiCriticalChance;
+    public float criticalDamageMultiplier = 1.5f;
     public List<string> assetPath;
     public Skill skill_1;
     public Skill skill_2;

@@ -5,24 +5,24 @@ using Cysharp.Threading.Tasks;
 
 public class SphereMonster : Monster
 {
-    [SerializeField] private Buff_Heal buff_heal_asset;
+    [SerializeField] private Buff_Heal_Attack_Based buff_heal_asset;
 
     public async override UniTask ApplySkill_1(Monster target)
     {
         await base.ApplySkill_1(target);
-        target.TakeDamege(Attack);
+        target.TakeDamege(Attack, this);
+        await UniTask.Delay(1000);
     }
     public async override UniTask ApplySkill_2(Monster target)
     {
         await base.ApplySkill_2(target);
-        target.Heal(Attack);
-        Monster leastHealthMonster = BattleSession.Instance.GetAllMonsterAllies(IsAlly).MonsterWithLeatHealth();
+        target.Heal(Attack, this, true);
+        Monster leastHealthMonster = BattleSession.Instance.GetAllMonsterAllies(IsAlly).MonsterWithLeastHealthPercentage();
         if (leastHealthMonster != null)
         {
-            Buff_Heal healBuff = Instantiate(buff_heal_asset);
-            healBuff.InitializeRuntime(this, leastHealthMonster, 1);
-            BuffManager.Instance.AttachBuff(healBuff, 1);
+            BuffManager.Instance.AttachBuff(buff_heal_asset, this, leastHealthMonster, 1);
         }  
+        await UniTask.Delay(1000);
     }
     public async override UniTask ApplyUltimateSkill(Monster target)
     {
@@ -30,7 +30,8 @@ public class SphereMonster : Monster
         List<Monster> allMonsters = BattleSession.Instance.GetAllMonsterAllies(IsAlly);
         foreach (var monster in allMonsters)
         {
-            monster.Heal(Attack * 2);
-        }       
+            monster.Heal(Attack * 2, this, true);
+        }
+        await UniTask.Delay(1000);       
     }
 }

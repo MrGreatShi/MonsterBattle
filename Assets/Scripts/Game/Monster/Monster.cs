@@ -37,17 +37,23 @@ public abstract class Monster : MonoBehaviour
     protected MonsterInfoPanel infoPanel;
     protected bool isInited = false;
     private int health;
-    public int Health {
-         get => health;
-         protected set
+    public int Health
+    {
+        get => health;
+        protected set
         {
-            health = Mathf.Clamp(value, 0, DefaultHealth);
+            health = Mathf.Clamp(value, 0, MaxHealth);
             infoPanel?.UpdateHealthBar();
-        }       
+        }
     }
-    public int Attack { get; protected set; }
-    public int Defense { get; protected set; }
-    public int Speed { get; protected set; }
+    private Attribute maxHealth;
+    private Attribute attack;
+    private Attribute defense;
+    private Attribute speed;
+    public int MaxHealth => maxHealth.Value;
+    public int Attack => attack.Value;
+    public int Defense => defense.Value;
+    public int Speed => speed.Value;
     private int energy;
     public int Energy {
         get => energy;
@@ -57,6 +63,9 @@ public abstract class Monster : MonoBehaviour
         }
     }
     public int MaxEnergy { get; protected set; }
+    public float criticalChance;
+    public float antiCriticalChance;
+    public float criticalDamageMultiplier;
     protected bool isAlive = true;
     protected bool isAlly;
     public bool IsAlive => isAlive;
@@ -71,12 +80,16 @@ public abstract class Monster : MonoBehaviour
         }
         this.starLevel = starLevel;
         this.isAlly = isAlly;
-        Health = DefaultHealth;
-        Attack = DefaultAttack;
-        Defense = DefaultDefense;
-        Speed = DefaultSpeed;
+        maxHealth = new Attribute(DefaultHealth);
+        attack = new Attribute(DefaultAttack);
+        defense = new Attribute(DefaultDefense);
+        speed = new Attribute(DefaultSpeed);
+        health = MaxHealth;
         Energy = 0;
         MaxEnergy = setting.MaxEnergy;
+        criticalChance = setting.criticalChance;
+        antiCriticalChance = setting.antiCriticalChance;
+        criticalDamageMultiplier = setting.criticalDamageMultiplier;
         runtimeSkill1 = setting.skill_1.CreateRuntimeCopy();
         runtimeSkill2 = setting.skill_2.CreateRuntimeCopy();
         runtimeSkillUltimate = setting.skill_Ultimate.CreateRuntimeCopy();
@@ -163,15 +176,26 @@ public abstract class Monster : MonoBehaviour
         Skill_Ultimate.Claim();
         Energy -= Skill_Ultimate.energyCost;
     }
-    public void TakeDamege(int damage)
+    public virtual void TakeDamege(
+        int damage, 
+        Monster source, 
+        DamageType damageType = DamageType.Direct)
     {
         if(!isAlive)
         {
             Debug.LogWarning($"Monster {Name} is already dead. Cannot take more damage.");
             return;
         }
-        Health -= damage;
-        DetailWindow.Instance.ShowText(transform.position, damage, 1);
+        int finalDamage = damage;
+        finalDamage = Mathf.Max(finalDamage - Defense, 1);
+        int damageTextType = 1; // Normal damage text type
+        if(damageType == DamageType.Direct && Random.GetRandomBool(source.criticalChance - antiCriticalChance))
+        {
+            finalDamage = Mathf.RoundToInt(damage * source.criticalDamageMultiplier);
+            damageTextType = 2; // Critical damage text type
+        }
+        Health -= finalDamage;
+        DetailWindow.Instance.ShowText(transform.position, finalDamage, damageTextType);
         if(Health <= 0)
         {
             Health = 0;
@@ -187,15 +211,80 @@ public abstract class Monster : MonoBehaviour
         gameObject.SetActive(false);
         
     }
-    public void Heal(int amount)
+    public void Heal(int amount, Monster source, bool canCritical)
     {
         if(!isAlive)
         {
             Debug.LogWarning($"Monster {Name} is dead. Cannot heal.");
             return;
         }
+        int healTextType = 3;
+        if (canCritical && Random.GetRandomBool(source.criticalChance))
+        {
+            amount = Mathf.CeilToInt(amount * source.criticalDamageMultiplier) ;
+            healTextType = 4;
+        }
         Health += amount;
-        DetailWindow.Instance.ShowText(transform.position, amount, 3);
+        DetailWindow.Instance.ShowText(transform.position, amount, healTextType);
+    }
+    public void ModifyAttribute(string attributeName, int additionalValue = 0, float multiplier = 1.0f)
+    {
+        switch(attributeName.ToLower())
+        {
+            case "health":
+                int lastMaxHealth = maxHealth.Value;
+                maxHealth.additionalValue += additionalValue;
+                maxHealth.multiplier *= multiplier;
+                if(maxHealth.Value > lastMaxHealth)  // 最大血量增长，血量同步提升
+                {
+                    Health += (maxHealth.Value - lastMaxHealth);
+                }
+                else if(maxHealth.Value < lastMaxHealth) // 最大血量下降，血量不能超过最大血量
+                {
+                    Health = Mathf.Min(Health, MaxHealth);
+                }               
+                break;
+            case "attack":
+                attack.additionalValue += additionalValue;
+                attack.multiplier *= multiplier;
+                break;
+            case "defense":
+                defense.additionalValue += additionalValue;
+                defense.multiplier *= multiplier;
+                break;
+            case "speed":
+                speed.additionalValue += additionalValue;
+                speed.multiplier *= multiplier;
+                break;
+            default:
+                Debug.LogError($"Unknown attribute name: {attributeName}");
+                break;
+        }
     }
     #endregion
+}
+
+public struct Attribute
+{
+    public int defaultValue;
+    public int additionalValue;
+    public float multiplier;
+    public int Value => Mathf.RoundToInt((defaultValue + additionalValue) * multiplier);
+    public Attribute(int defaultValue)
+    {
+        this.defaultValue = defaultValue;
+        additionalValue = 0;
+        multiplier = 1.0f;
+    }
+}
+public enum DamageType
+{
+    Direct,
+    Indirect,
+    Real,
+}
+public enum DamageCriticalType
+{
+    Normal,
+    Critical
 }

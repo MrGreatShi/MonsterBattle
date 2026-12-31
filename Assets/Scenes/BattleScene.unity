@@ -581,6 +581,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   actSign: {fileID: 284052826}
+  allymonsters: 0200000001000000010000000000000000000000
+  enemymonsters: 0200000001000000010000000000000000000000
 --- !u!4 &1061843796
 Transform:
   m_ObjectHideFlags: 0

@@ -57,9 +57,10 @@ public class MonsterInfoPanel : MonoBehaviour
         {
             buffIconPool = await PoolManager.Instance.GetPool("BuffIcon");
         }
-        foreach (Transform child in buffContainer)
+        // ReturnObject reparents the icon, shifting the remaining child indices.
+        for (int i = buffContainer.childCount - 1; i >= 0; i--)
         {
-            buffIconPool.ReturnObject(child.gameObject);
+            buffIconPool.ReturnObject(buffContainer.GetChild(i).gameObject);
         }
         foreach (var buff in BuffManager.Instance.GetBuffHandler(monster).GetAllBuffs())
         {

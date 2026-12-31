@@ -11,8 +11,10 @@ public class DetailWindow : WindowBase
     [SerializeField] private int normalSize = 36;
     [SerializeField] private Color criticalColor = Color.yellow;
     [SerializeField] private int criticalSize = 48;
-    [SerializeField] private Color healColor = Color.green;
-    [SerializeField] private int healSize = 36;
+    [SerializeField] private Color normalHealColor = Color.green;
+    [SerializeField] private int normalHealSize = 36;
+    [SerializeField] private Color criticalHealColor = Color.green;
+    [SerializeField] private int criticalHealSize = 36;
     private SimpleObjectPool damageTextPool;
 
     protected override void OnCreate()
@@ -87,7 +89,7 @@ public class DetailWindow : WindowBase
         {
             GetColorAndSize(damageType, out Color textColor, out int textSize);
             damageText.Initialize(
-                new Vector3(localPosition.x, localPosition.y + 50, 0f),
+                new Vector3(localPosition.x + Random.Range(-80f, 80f), localPosition.y + 50, 0f),
                 damage,
                 textColor,
                 textSize);
@@ -111,8 +113,12 @@ public class DetailWindow : WindowBase
                 size = criticalSize;
                 break;
             case 3: // Heal
-                color = healColor;
-                size = healSize;
+                color = normalHealColor;
+                size = normalHealSize;
+                break;
+            case 4: // Critical heal
+                color = criticalHealColor;
+                size = criticalHealSize;
                 break;
             default:
                 Debug.LogWarning("Unknown damage type: " + damageType);

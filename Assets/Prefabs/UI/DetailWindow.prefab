@@ -55,11 +55,13 @@ MonoBehaviour:
   destroyOnHide: 1
   useStack: 0
   normalColor: {r: 1, g: 1, b: 1, a: 1}
-  normalSize: 36
-  criticalColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-  criticalSize: 48
-  healColor: {r: 0, g: 1, b: 0, a: 1}
-  healSize: 36
+  normalSize: 60
+  criticalColor: {r: 0.8207547, g: 0.7553559, b: 0, a: 1}
+  criticalSize: 75
+  normalHealColor: {r: 0.5855287, g: 0.9622642, b: 0.5855287, a: 1}
+  normalHealSize: 60
+  criticalHealColor: {r: 0, g: 0.9528302, b: 0.39222726, a: 1}
+  criticalHealSize: 75
 --- !u!222 &8655289759909127255
 CanvasRenderer:
   m_ObjectHideFlags: 0

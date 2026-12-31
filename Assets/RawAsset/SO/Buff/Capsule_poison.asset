@@ -9,19 +9,20 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b25478a2cc086444f8b7c4e44fff17b5, type: 3}
-  m_Name: Buff_Heal
+  m_Script: {fileID: 11500000, guid: b6b7e0c38a66c654c865906e98bbce81, type: 3}
+  m_Name: Capsule_poison
   m_EditorClassIdentifier: 
-  buffName: Heal
-  icon: {fileID: 21300000, guid: cbb588e6d8b50674dbfe500e1e10b1e2, type: 3}
+  buffName: Capsule_poison
+  icon: {fileID: 21300000, guid: 5640d5560a5ad8a4bb926238400db8d6, type: 3}
   description: 
-  type: 0
+  type: 1
   triggerType: 32
   buffRemoveType: 6
-  defaultDuration: 2
-  maxLayer: 3
-  canBePurified: 0
+  defaultDuration: 3
+  maxLayer: 5
+  canBePurified: 1
   refreshDurationOnLayerChange: 1
-  removeOneLayerOnTimeUp: 1
+  removeOneLayerOnTimeUp: 0
   clearOnCasterDie: 1
   clearOnTargetDie: 1
+  coefficientPerLayer: 0.5

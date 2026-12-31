@@ -2,13 +2,15 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Cysharp.Threading.Tasks;
+using Unity.VisualScripting;
 
 public sealed class CubeMonster : Monster
 {
     public async override UniTask ApplySkill_1(Monster target)
     {
         await base.ApplySkill_1(target);
-        target.TakeDamege(Attack);
+        target.TakeDamege(Attack, this);
+        await UniTask.Delay(1000);
     }
 
     public async override UniTask ApplySkill_2(Monster target)
@@ -19,9 +21,10 @@ public sealed class CubeMonster : Monster
         Monster[] targets = Random.GetRandomSubset<Monster>(allMonsters.ToArray(), 2);
         foreach (var monster in targets)
         {
-            monster.TakeDamege(Attack);
+            monster.TakeDamege(Attack, this);
         }
-        target.TakeDamege(Attack);
+        target.TakeDamege(Attack, this);
+        await UniTask.Delay(1000);
     }
     public async override UniTask ApplyUltimateSkill(Monster target)
     {
@@ -29,7 +32,8 @@ public sealed class CubeMonster : Monster
         List<Monster> allMonsters = BattleSession.Instance.GetAllMonsterEnemies(IsAlly);
         foreach (var monster in allMonsters)
         {
-            monster.TakeDamege(Attack * 3);
+            monster.TakeDamege(Attack * 3, this);
         }
+        await UniTask.Delay(1000);
     }
 }

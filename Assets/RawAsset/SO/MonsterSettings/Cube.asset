@@ -40,6 +40,9 @@ MonoBehaviour:
     Defense: 22
   Speed: 100
   MaxEnergy: 3
+  criticalChance: 0.3
+  antiCriticalChance: 0
+  criticalDamageMultiplier: 1.5
   assetPath: []
   skill_1:
     Name: cube_skill_1
