@@ -5,7 +5,7 @@ using Cysharp.Threading.Tasks;
 using Unity.VisualScripting;
 using System.Linq;
 
-public class CapsuleMonster : Monster
+public sealed class CapsuleMonster : Monster
 {
     [SerializeField] private Buff_Poison_Attack_Based poison;
     public async override UniTask ApplySkill_1(Monster target)

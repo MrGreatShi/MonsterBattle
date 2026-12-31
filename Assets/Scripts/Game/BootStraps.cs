@@ -1,42 +1,41 @@
-using System.Collections;
-using System.Collections.Generic;
+﻿using Cysharp.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class BootStraps : MonoBehaviour
 {
     [SerializeField] private LoadSceneCanvas loadSceneCanvas;
-    private bool isLoading = false;
-    private bool isLoaded = false;
-    // Start is called before the first frame update
-    void Start()
-    {
-        Debug.Log("BootStraps Start");
-    }
-    void Update()
-    {
-        float progress = Time.time % 1;
-        loadSceneCanvas.UpdateLoadingProgress(progress);
-        if(progress >= 0.99f && !isLoaded)
-        {
-            isLoaded = true;
-            isLoading = false;
-        }
-        if(!isLoading && isLoaded)
-        {
-            TransferToNextScene();
-        }
-    }
 
-    private void TransferToNextScene(bool toMainScene = true, string sceneName = "")
+    private async void Start()
     {
-        loadSceneCanvas.SetLoadingText("Loading Next Scene...");
-        if (toMainScene)
+        loadSceneCanvas.SetLoadingText("Loading equipment settings...");
+        loadSceneCanvas.UpdateLoadingProgress(0f);
+        try
         {
-            UnityEngine.SceneManagement.SceneManager.LoadScene("MainScene");
+            await EquipmentGrowthSettings.LoadAsync();
         }
-        else
+        catch (System.OperationCanceledException)
         {
-            UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
+            return;
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogException(ex);
+            if (this != null)
+                loadSceneCanvas.SetLoadingText("Failed to load equipment settings.");
+            return;
+        }
+
+        // 离开 Addressables 的完成回调后再切换场景。
+        await UniTask.NextFrame();
+        if (this == null) return;
+
+        loadSceneCanvas.SetLoadingText("Loading Next Scene...");
+        var operation = SceneManager.LoadSceneAsync("MainScene");
+        while (!operation.isDone && this != null)
+        {
+            loadSceneCanvas.UpdateLoadingProgress(Mathf.Clamp01(operation.progress / 0.9f));
+            await UniTask.NextFrame();
         }
     }
 }

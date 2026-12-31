@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Cysharp.Threading.Tasks;
 
-public class SphereMonster : Monster
+public sealed class SphereMonster : Monster
 {
     [SerializeField] private Buff_Heal_Attack_Based buff_heal_asset;
 

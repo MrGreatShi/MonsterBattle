@@ -1,0 +1,269 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f00447d9cc264322a8e220636cd983d9, type: 3}
+  m_Name: EquipmentGrowthSettings
+  m_EditorClassIdentifier:
+  helmet:
+    common:
+      maxHealthBonus:
+        initial: 0
+        perLevel: 0
+      maxHealthBonusPercentage:
+        initial: 0
+        perLevel: 0
+      anticipationBonusPercentage:
+        initial: 0
+        perLevel: 0
+    uncommon:
+      maxHealthBonus:
+        initial: 0
+        perLevel: 0
+      maxHealthBonusPercentage:
+        initial: 0
+        perLevel: 0
+      anticipationBonusPercentage:
+        initial: 0
+        perLevel: 0
+    rare:
+      maxHealthBonus:
+        initial: 0
+        perLevel: 0
+      maxHealthBonusPercentage:
+        initial: 0
+        perLevel: 0
+      anticipationBonusPercentage:
+        initial: 0
+        perLevel: 0
+    epic:
+      maxHealthBonus:
+        initial: 0
+        perLevel: 0
+      maxHealthBonusPercentage:
+        initial: 0
+        perLevel: 0
+      anticipationBonusPercentage:
+        initial: 0
+        perLevel: 0
+    legendary:
+      maxHealthBonus:
+        initial: 0
+        perLevel: 0
+      maxHealthBonusPercentage:
+        initial: 0
+        perLevel: 0
+      anticipationBonusPercentage:
+        initial: 0
+        perLevel: 0
+  armor:
+    common:
+      defenseBonus:
+        initial: 0
+        perLevel: 0
+      defenseBonusPercentage:
+        initial: 0
+        perLevel: 0
+      antiCriticalDamageMultiplierPercentage:
+        initial: 0
+        perLevel: 0
+    uncommon:
+      defenseBonus:
+        initial: 0
+        perLevel: 0
+      defenseBonusPercentage:
+        initial: 0
+        perLevel: 0
+      antiCriticalDamageMultiplierPercentage:
+        initial: 0
+        perLevel: 0
+    rare:
+      defenseBonus:
+        initial: 0
+        perLevel: 0
+      defenseBonusPercentage:
+        initial: 0
+        perLevel: 0
+      antiCriticalDamageMultiplierPercentage:
+        initial: 0
+        perLevel: 0
+    epic:
+      defenseBonus:
+        initial: 0
+        perLevel: 0
+      defenseBonusPercentage:
+        initial: 0
+        perLevel: 0
+      antiCriticalDamageMultiplierPercentage:
+        initial: 0
+        perLevel: 0
+    legendary:
+      defenseBonus:
+        initial: 0
+        perLevel: 0
+      defenseBonusPercentage:
+        initial: 0
+        perLevel: 0
+      antiCriticalDamageMultiplierPercentage:
+        initial: 0
+        perLevel: 0
+  boots:
+    common:
+      speedBonus:
+        initial: 0
+        perLevel: 0
+      attackBonus:
+        initial: 0
+        perLevel: 0
+      healthBonus:
+        initial: 0
+        perLevel: 0
+    uncommon:
+      speedBonus:
+        initial: 0
+        perLevel: 0
+      attackBonus:
+        initial: 0
+        perLevel: 0
+      healthBonus:
+        initial: 0
+        perLevel: 0
+    rare:
+      speedBonus:
+        initial: 0
+        perLevel: 0
+      attackBonus:
+        initial: 0
+        perLevel: 0
+      healthBonus:
+        initial: 0
+        perLevel: 0
+    epic:
+      speedBonus:
+        initial: 0
+        perLevel: 0
+      attackBonus:
+        initial: 0
+        perLevel: 0
+      healthBonus:
+        initial: 0
+        perLevel: 0
+    legendary:
+      speedBonus:
+        initial: 0
+        perLevel: 0
+      attackBonus:
+        initial: 0
+        perLevel: 0
+      healthBonus:
+        initial: 0
+        perLevel: 0
+  weapon:
+    common:
+      attackBonus:
+        initial: 0
+        perLevel: 0
+      attackBonusPercentage:
+        initial: 0
+        perLevel: 0
+      criticalChanceBonusPercentage:
+        initial: 0
+        perLevel: 0
+    uncommon:
+      attackBonus:
+        initial: 0
+        perLevel: 0
+      attackBonusPercentage:
+        initial: 0
+        perLevel: 0
+      criticalChanceBonusPercentage:
+        initial: 0
+        perLevel: 0
+    rare:
+      attackBonus:
+        initial: 0
+        perLevel: 0
+      attackBonusPercentage:
+        initial: 0
+        perLevel: 0
+      criticalChanceBonusPercentage:
+        initial: 0
+        perLevel: 0
+    epic:
+      attackBonus:
+        initial: 0
+        perLevel: 0
+      attackBonusPercentage:
+        initial: 0
+        perLevel: 0
+      criticalChanceBonusPercentage:
+        initial: 0
+        perLevel: 0
+    legendary:
+      attackBonus:
+        initial: 0
+        perLevel: 0
+      attackBonusPercentage:
+        initial: 0
+        perLevel: 0
+      criticalChanceBonusPercentage:
+        initial: 0
+        perLevel: 0
+  accessory:
+    common:
+      defenseBonus:
+        initial: 0
+        perLevel: 0
+      attackBonus:
+        initial: 0
+        perLevel: 0
+      criticalChanceBonusPercentage:
+        initial: 0
+        perLevel: 0
+    uncommon:
+      defenseBonus:
+        initial: 0
+        perLevel: 0
+      attackBonus:
+        initial: 0
+        perLevel: 0
+      criticalChanceBonusPercentage:
+        initial: 0
+        perLevel: 0
+    rare:
+      defenseBonus:
+        initial: 0
+        perLevel: 0
+      attackBonus:
+        initial: 0
+        perLevel: 0
+      criticalChanceBonusPercentage:
+        initial: 0
+        perLevel: 0
+    epic:
+      defenseBonus:
+        initial: 0
+        perLevel: 0
+      attackBonus:
+        initial: 0
+        perLevel: 0
+      criticalChanceBonusPercentage:
+        initial: 0
+        perLevel: 0
+    legendary:
+      defenseBonus:
+        initial: 0
+        perLevel: 0
+      attackBonus:
+        initial: 0
+        perLevel: 0
+      criticalChanceBonusPercentage:
+        initial: 0
+        perLevel: 0

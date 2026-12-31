@@ -33,6 +33,7 @@ public class MonsterSetting : ScriptableObject
     public float criticalChance;
     public float antiCriticalChance;
     public float criticalDamageMultiplier = 1.5f;
+    public float antiCriticalDamageMultiplier = 0.1f;
     public List<string> assetPath;
     public Skill skill_1;
     public Skill skill_2;

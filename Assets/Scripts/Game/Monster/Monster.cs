@@ -66,6 +66,7 @@ public abstract class Monster : MonoBehaviour
     public float criticalChance;
     public float antiCriticalChance;
     public float criticalDamageMultiplier;
+    public float antiCriticalDamageMultiplier;
     protected bool isAlive = true;
     protected bool isAlly;
     public bool IsAlive => isAlive;
@@ -90,6 +91,7 @@ public abstract class Monster : MonoBehaviour
         criticalChance = setting.criticalChance;
         antiCriticalChance = setting.antiCriticalChance;
         criticalDamageMultiplier = setting.criticalDamageMultiplier;
+        antiCriticalDamageMultiplier = setting.antiCriticalDamageMultiplier;
         runtimeSkill1 = setting.skill_1.CreateRuntimeCopy();
         runtimeSkill2 = setting.skill_2.CreateRuntimeCopy();
         runtimeSkillUltimate = setting.skill_Ultimate.CreateRuntimeCopy();
@@ -191,7 +193,8 @@ public abstract class Monster : MonoBehaviour
         int damageTextType = 1; // Normal damage text type
         if(damageType == DamageType.Direct && Random.GetRandomBool(source.criticalChance - antiCriticalChance))
         {
-            finalDamage = Mathf.RoundToInt(damage * source.criticalDamageMultiplier);
+            float critMultiplier = Mathf.Max(source.criticalDamageMultiplier - antiCriticalDamageMultiplier, 1.0f);
+            finalDamage = Mathf.RoundToInt(damage * critMultiplier);
             damageTextType = 2; // Critical damage text type
         }
         Health -= finalDamage;
@@ -256,11 +259,25 @@ public abstract class Monster : MonoBehaviour
                 speed.additionalValue += additionalValue;
                 speed.multiplier *= multiplier;
                 break;
+            case "criticalchance":
+                criticalChance += multiplier;
+                break;
+            case "anticriticalchance":
+                antiCriticalChance += multiplier;
+                break;
+            case "criticaldamage":
+                criticalDamageMultiplier += multiplier;
+                break;
+            case "anticriticaldamage":
+                antiCriticalDamageMultiplier += multiplier;
+                break;
             default:
                 Debug.LogError($"Unknown attribute name: {attributeName}");
                 break;
         }
     }
+    public void ModifyAttribute(string attributeName, float multiplier)
+        => ModifyAttribute(attributeName, 0, multiplier);
     #endregion
 }
 

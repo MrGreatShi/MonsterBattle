@@ -89,6 +89,8 @@ public class BattleSession : MonoBehaviour
         monstersInBattle = new List<Monster>();
         actionController = new ActionController();
         handler = new ResourceAcqHandler<GameObject>();
+        await EquipmentGrowthSettings.LoadAsync();
+        if (this == null) return;
         await ReadyForBattle();
         await StartBattle();
     }

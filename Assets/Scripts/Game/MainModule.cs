@@ -6,8 +6,11 @@ using UnityEngine.InputSystem;
 
 public class MainModule : MonoBehaviour
 {
-    void Start()
+    async void Start()
     {
+        // 支持直接从主场景进入 Play Mode。
+        await EquipmentGrowthSettings.LoadAsync();
+        if (this == null) return;
         UIManager.Instance.Show("MainWindow");
     }
 }

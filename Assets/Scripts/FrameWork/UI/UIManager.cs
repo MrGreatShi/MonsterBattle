@@ -72,7 +72,8 @@ public class UIManager : SingletonMono<UIManager>
     private async UniTask LoadWindowAsync(string key, object args, bool useAnimation)
     {
         GameObject prefab = await handler.LoadAsync(key);
-        if (prefab == null)
+        // 同一加载完成时可能唤醒多个 Show 请求，只创建一个窗口。
+        if (prefab == null || (windowDic.TryGetValue(key, out var existing) && existing != null))
         {
             return;
         }
